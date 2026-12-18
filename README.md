@@ -1,0 +1,112 @@
+# HOMESCREEN
+
+```
+■ HOMESCREEN // BLACK + TEXT                         01 / 03
+```
+
+A black-and-text iPhone Home Screen with colours sampled from the
+*Revisionists* explainer video. It has three pages, custom icons,
+Scriptable widgets and a dino game that works offline.
+
+Install site: **https://lechuger.github.io/homescreen/** (open it in Safari on the phone).
+
+## What's in here
+
+| Path | What it is |
+|---|---|
+| `apps.json` | Every app: code, folder, how it opens. Edit this, then run the build. |
+| `tools/build.py` | Makes the icons, the icon profile and the scheme test page. |
+| `scriptable/hs-theme.js` | **One file for every colour, font and setting.** |
+| `scriptable/hs-*.js` | Widgets: calendar, weather, photos, movies, chess, counter, revisionists |
+| `scriptable/hs-install.js` | Paste once in Scriptable; installs and updates the rest. |
+| `shortcuts/README.md` | Recipes for the shortcuts that drive logging, app launching and photo sync. |
+| `movie-tally/Movie_Tally.html` | Movie Tally with a new **Send to widget** button. |
+| `docs/` | The install site (GitHub Pages): profile, icons, test page, `dino/` |
+
+## Token sheet
+
+| Token | Hex | Job |
+|---|---|---|
+| bg | `#000000` | OLED black |
+| ink | `#FAFAFA` | text |
+| dim | `#8A8A8E` | HUD labels |
+| red | `#FF4248` | alerts |
+| cyan | `#00CFFF` | links, live |
+| gold | `#FFB300` | counts |
+| green | `#14AE5D` | good, 2003 |
+| purple | `#AB64FB` | D&D |
+| orange | `#FF7100` | time, streaks |
+
+Headlines use heavy grotesk (SF Pro Heavy in widgets, Inter Tight Black on icons).
+HUD text uses monospace (SF Mono / JetBrains Mono).
+
+## Layout
+
+```
+PAGE 1 — HOME                PAGE 2 — LOGS               PAGE 3 — ARCADE & D&D
+┌───────────────────────┐   ┌───────────────────────┐   ┌───────────────────────┐
+│ hs-calendar  (medium) │   │ hs-counter  (medium)  │   │ hs-revisionists (med) │
+├───────────┬───────────┤   ├───────────────────────┤   ├─────┬─────┬─────┬─────┤
+│hs-weather │ hs-photos │   │ hs-movies   (medium)  │   │dino │ rev │ dm  │chess│
+│  (small)  │  (small)  │   ├───────────┬───────────┤   ├─────┼─────┼─────┼─────┤
+├─────┬─────┼─────┬─────┤   │ hs-chess  │ hs-photos │   │steam│ ps  │tally│     │
+│money│media│socl │tools│   │  (small)  │ (album 2) │   └─────┴─────┴─────┴─────┘
+│schl │cam  │crono│     │   └───────────┴───────────┘
+└─────┴─────┴─────┴─────┘
+ DOCK: call (folder) · Messages · web
+```
+
+| Folder | Contents |
+|---|---|
+| money | wallet, cash app, amazon, chase |
+| media | plex, youtube, spotify, disney+, audible |
+| socl | tiktok, discord, reddit, bumble, hellotalk, letterboxd |
+| tools | voice memos, clock, measure, magnifier, calculator, shortcuts, passwords, translate, weather, scriptable |
+| schl | Canvas (real app, keeps its badge), zoom |
+| cam | camera, photos, huji, capcut |
+| call (dock) | Phone, FaceTime, Contacts (real apps) |
+
+## Install, in order
+
+1. **Wallpaper.** On the install site tap **Black wallpaper**, save it to Photos. Settings → Wallpaper → Add New → set it on both screens.
+2. **Icon style.** Long-press the Home Screen → Edit → Customize → **Tinted**, slider to white. This turns the real apps you keep (Messages, Canvas, Phone) monochrome.
+3. **Scriptable.** Install it. On the install site tap **Copy installer**. In Scriptable: **+**, paste, name it `hs-install`, run ▶. Every `hs-*` script appears.
+4. **Shortcuts.** Build the ones in `shortcuts/README.md`: the two log buttons, the 12 `HS Open …` launchers, and `HS Add Album`.
+5. **Test schemes.** Open `test.html` on the install site. Tap **open** on each row. Note any that do nothing.
+6. **Icon profile.** Tap **Install icon profile** → Settings → Profile Downloaded → Install. 39 icons appear.
+7. **Hide the originals.** For each app that now has a black icon: long-press the colourful original → Remove App → **Remove from Home Screen** (not Delete). It stays in the App Library.
+8. **Folders.** Drag the new icons into folders named as in the table above.
+9. **Widgets.** Long-press → Edit → Add Widget → Scriptable → pick the size → tap the widget → Script: `hs-…`, When Interacting: **Run Script**.
+   - `hs-calendar` medium · `hs-weather` small · `hs-photos` small (Parameter: blank or an album name)
+   - `hs-counter` medium · `hs-movies` medium · `hs-chess` small
+   - `hs-revisionists` medium (Parameter: next session date like `2026-12-20`, optional)
+10. **Photos.** Run `hs-photos` in Scriptable → Add photos to an album. Or run `HS Add Album`.
+11. **Movie Tally.** Replace your Movie Tally with `movie-tally/Movie_Tally.html` (upload it to Claude in place of the old one). Then Menu → Backup & options → **Send to widget**, and tap the widget.
+12. **Arcade.** Open the dino icon once while online. After that it works with no signal.
+
+## iOS limits and the workaround for each
+
+| Limit | Workaround here |
+|---|---|
+| No API to arrange the Home Screen | Layout map above; done by hand once |
+| Custom icons can't be set on real apps | Web clips from a profile, opening the app by URL scheme or a one-action shortcut |
+| Web clips have no notification badges | Discord uses a clip anyway (your call); Messages and Canvas stay real and tinted |
+| Scriptable widgets have no true buttons | Tap zones run the script (Scriptable opens for a moment); Control Center buttons log with nothing opening |
+| Widgets can't read Photos albums | Albums are copied into `Scriptable/hs-data/photos/` |
+| Movie Tally and Firstmove data live inside Claude | Movie Tally copies a snapshot to the clipboard; chess shows the Lichess daily puzzle and links to Firstmove |
+| Widgets refresh on Apple's schedule | Totals can lag a few minutes after a Control Center log |
+
+## Changing things later
+
+- Colours, fonts, links, weather city: `scriptable/hs-theme.js` (and `COLOR` in `tools/build.py` for icons).
+- Add or move an app: edit `apps.json`, run `python3 tools/build.py`, push, reinstall the profile.
+- An app won't open from its icon: set its `"mode"` to `"shortcut"` and make `HS Open <name>`.
+- Update widgets: run `hs-install` again (it keeps your `hs-theme.js`).
+
+## Credits
+
+- Dino game: Chromium's offline T-Rex runner (BSD license), as extracted by
+  [wayou/t-rex-runner](https://github.com/wayou/t-rex-runner). See `docs/dino/LICENSE`.
+- Chess rules and notation: `hs-chesscore.js` is Firstmove's own `core.js`.
+- Daily puzzle: [Lichess](https://lichess.org) open API. Weather: [Open-Meteo](https://open-meteo.com).
+- Fonts used for icons: Inter Tight and JetBrains Mono (SIL Open Font License).

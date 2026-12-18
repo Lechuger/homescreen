@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>HOMESCREEN // install</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="hud"><span><b>■</b> HOMESCREEN // INSTALL</span><span>01 / 03</span></div>
+<h1>Black<br>screen.<br>Text only.</h1>
+<div class="stripe"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="dim">Open this page in Safari on your iPhone. Do the steps in order.</p>
+
+<h2>00 // Wallpaper</h2>
+<p class="dim">Open the image, then Share → Save Image. Set it as wallpaper on both screens.</p>
+<a class="btn" href="wallpaper.png">Black wallpaper</a>
+
+<h2>01 // Scriptable</h2>
+<ol>
+  <li>Install <a href="https://apps.apple.com/app/scriptable/id1405459188">Scriptable</a> from the App Store.</li>
+  <li>Copy the installer below. In Scriptable tap <b>+</b>, paste, rename it <code>hs-install</code>, tap ▶.</li>
+</ol>
+<a class="btn gold" href="#" id="copyInstaller">Copy installer</a>
+<pre id="installer">loading…</pre>
+
+<h2>02 // Icons</h2>
+<ol>
+  <li>Make the "HS Open …" shortcuts listed in <a href="shortcuts.txt">shortcuts.txt</a> (each is one <i>Open App</i> action).</li>
+  <li>Tap the button, then Settings → <b>Profile Downloaded</b> → Install.</li>
+  <li>Test anything odd on the <a href="test.html">scheme test page</a>.</li>
+</ol>
+<a class="btn" href="homescreen.mobileconfig">Install icon profile</a>
+
+<h2>03 // Arcade</h2>
+<a class="btn purple" href="dino/">Play dino</a>
+<a class="btn purple" href="https://lechuger.github.io/revisionists/index.html">Revisionists</a>
+
+<h2>Icon sheet</h2>
+<div class="grid" id="grid"></div>
+
+<p class="dim" style="margin-top:40px">Full guide: <a href="https://github.com/Lechuger/homescreen#readme">README on GitHub</a></p>
+<script>
+fetch('https://raw.githubusercontent.com/Lechuger/homescreen/main/scriptable/hs-install.js')
+  .then(r => r.text()).then(t => { document.getElementById('installer').textContent = t; })
+  .catch(() => { document.getElementById('installer').textContent = 'Could not load. Open scriptable/hs-install.js on GitHub.'; });
+document.getElementById('copyInstaller').onclick = async e => {
+  e.preventDefault();
+  try { await navigator.clipboard.writeText(document.getElementById('installer').textContent); e.target.textContent = 'Copied'; }
+  catch (x) { e.target.textContent = 'Select the text and copy'; }
+};
+fetch('test.html').then(r => r.text()).then(t => {
+  const srcs = [...t.matchAll(/icons\/[A-Z0-9]+\.png/g)].map(m => m[0]);
+  document.getElementById('grid').innerHTML = srcs.map(s => `<img src="${s}" alt="">`).join('');
+});
+</script>
+</body>
+</html>

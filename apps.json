@@ -1,0 +1,67 @@
+{
+  "_readme": "Edit this file, then run tools/build.sh. mode: scheme = opens the app by its URL scheme (test it on test.html first). shortcut = opens through a one-action Shortcut named 'HS Open <name>'. web = opens a site as a full-screen web app. keep_real apps get no clip (they keep notification badges).",
+  "base_url": "https://lechuger.github.io/homescreen",
+  "profile_id": "com.lechuger.homescreen",
+  "folders": {
+    "money": { "accent": "gold",   "idx": "01", "page": 1 },
+    "media": { "accent": "red",    "idx": "02", "page": 1 },
+    "socl":  { "accent": "cyan",   "idx": "03", "page": 1 },
+    "tools": { "accent": "green",  "idx": "04", "page": 1 },
+    "schl":  { "accent": "ink",    "idx": "05", "page": 1 },
+    "cam":   { "accent": "orange", "idx": "06", "page": 1 },
+    "home":  { "accent": "green",  "idx": "07", "page": 1 },
+    "dock":  { "accent": "cyan",   "idx": "00", "page": 0 },
+    "arcade":{ "accent": "purple", "idx": "09", "page": 3 }
+  },
+  "apps": [
+    { "name": "Wallet",      "code": "WLT", "folder": "money", "mode": "scheme",   "url": "shoebox://" },
+    { "name": "Cash App",    "code": "CSH", "folder": "money", "mode": "scheme",   "url": "squarecash://" },
+    { "name": "Amazon",      "code": "AMZ", "folder": "money", "mode": "scheme",   "url": "com.amazon.mobile.shopping://" },
+    { "name": "Chase",       "code": "CHA", "folder": "money", "mode": "shortcut" },
+
+    { "name": "Plex",        "code": "PLX", "folder": "media", "mode": "scheme",   "url": "plex://" },
+    { "name": "YouTube",     "code": "YT",  "folder": "media", "mode": "scheme",   "url": "youtube://" },
+    { "name": "Spotify",     "code": "SPT", "folder": "media", "mode": "scheme",   "url": "spotify://" },
+    { "name": "Disney+",     "code": "DIS", "folder": "media", "mode": "scheme",   "url": "disneyplus://" },
+    { "name": "Audible",     "code": "AUD", "folder": "media", "mode": "scheme",   "url": "audible://" },
+
+    { "name": "TikTok",      "code": "TOK", "folder": "socl",  "mode": "scheme",   "url": "snssdk1233://" },
+    { "name": "Discord",     "code": "DSC", "folder": "socl",  "mode": "scheme",   "url": "discord://" },
+    { "name": "Reddit",      "code": "RDT", "folder": "socl",  "mode": "scheme",   "url": "reddit://" },
+    { "name": "Bumble",      "code": "BMB", "folder": "socl",  "mode": "shortcut" },
+    { "name": "HelloTalk",   "code": "HLO", "folder": "socl",  "mode": "shortcut" },
+    { "name": "Letterboxd",  "code": "LBX", "folder": "socl",  "mode": "scheme",   "url": "letterboxd://" },
+
+    { "name": "Voice Memos", "code": "VOX", "folder": "tools", "mode": "scheme",   "url": "voicememos://" },
+    { "name": "Clock",       "code": "CLK", "folder": "tools", "mode": "scheme",   "url": "clock-worldclock://" },
+    { "name": "Measure",     "code": "MSR", "folder": "tools", "mode": "shortcut" },
+    { "name": "Magnifier",   "code": "MAG", "folder": "tools", "mode": "shortcut" },
+    { "name": "Calculator",  "code": "CLC", "folder": "tools", "mode": "scheme",   "url": "calc://" },
+    { "name": "Shortcuts",   "code": "SHC", "folder": "tools", "mode": "scheme",   "url": "shortcuts://" },
+    { "name": "Passwords",   "code": "PWD", "folder": "tools", "mode": "shortcut" },
+    { "name": "Translate",   "code": "TRN", "folder": "tools", "mode": "shortcut" },
+    { "name": "Weather",     "code": "WTH", "folder": "tools", "mode": "scheme",   "url": "weather://" },
+    { "name": "Scriptable",  "code": "SCR", "folder": "tools", "mode": "scheme",   "url": "scriptable://" },
+
+    { "name": "Canvas",      "code": "CNV", "folder": "schl",  "keep_real": true },
+    { "name": "Zoom",        "code": "ZM",  "folder": "schl",  "mode": "scheme",   "url": "zoomus://" },
+
+    { "name": "Camera",      "code": "CAM", "folder": "cam",   "mode": "shortcut" },
+    { "name": "Photos",      "code": "PHO", "folder": "cam",   "mode": "scheme",   "url": "photos-redirect://" },
+    { "name": "Huji",        "code": "HUJ", "folder": "cam",   "mode": "shortcut" },
+    { "name": "CapCut",      "code": "CAP", "folder": "cam",   "mode": "scheme",   "url": "capcut://" },
+
+    { "name": "Cronometer",  "code": "CRN", "folder": "home",  "mode": "shortcut" },
+
+    { "name": "Chrome",      "code": "WEB", "folder": "dock",  "mode": "scheme",   "url": "googlechrome://", "label": "web" },
+    { "name": "Messages",    "code": "MSG", "folder": "dock",  "keep_real": true },
+
+    { "name": "Dino",        "code": "DNO", "folder": "arcade", "mode": "web", "url": "{base}/dino/", "fullscreen": true },
+    { "name": "Revisionists","code": "REV", "folder": "arcade", "mode": "web", "url": "https://lechuger.github.io/revisionists/index.html", "fullscreen": true, "label": "rev" },
+    { "name": "DM Screen",   "code": "DM",  "folder": "arcade", "mode": "web", "url": "https://lechuger.github.io/revisionists-dm/index.html", "fullscreen": true, "label": "dm" },
+    { "name": "Firstmove",   "code": "FMV", "folder": "arcade", "mode": "web", "url": "https://claude.ai/artifact/UjN61QQ931AyS62ZwN5pCM", "label": "chess" },
+    { "name": "Movie Tally", "code": "TLY", "folder": "arcade", "mode": "scheme", "url": "scriptable:///run/hs-movies", "label": "tally" },
+    { "name": "Steam",       "code": "STM", "folder": "arcade", "mode": "shortcut" },
+    { "name": "PlayStation", "code": "PS",  "folder": "arcade", "mode": "shortcut" }
+  ]
+}

@@ -1,0 +1,23 @@
+/* Shared look for the install pages. Same tokens as hs-theme.js. */
+:root{--bg:#000;--ink:#FAFAFA;--dim:#8A8A8E;--line:#1C1C1E;--red:#FF4248;--cyan:#00CFFF;--gold:#FFB300;--green:#14AE5D;--purple:#AB64FB;--orange:#FF7100;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--disp:-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--mono);padding:max(24px,env(safe-area-inset-top)) 20px 60px;max-width:720px;margin:auto}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.hud{display:flex;justify-content:space-between;color:var(--dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.hud b{color:var(--cyan);font-weight:700}
+h1{font:900 clamp(40px,12vw,76px)/.92 var(--disp);letter-spacing:-.03em;margin:28px 0 10px;text-transform:uppercase}
+h2{font:900 22px/1 var(--disp);text-transform:uppercase;margin:40px 0 10px;letter-spacing:-.01em}
+.stripe{display:flex;height:5px;gap:4px;margin:14px 0 26px;max-width:340px}.stripe i{flex:1}
+.stripe i:nth-child(1){background:var(--red)}.stripe i:nth-child(2){background:var(--cyan)}.stripe i:nth-child(3){background:var(--purple)}.stripe i:nth-child(4){background:var(--gold)}.stripe i:nth-child(5){background:var(--green)}.stripe i:nth-child(6){background:var(--orange)}
+.dim{color:var(--dim)}
+.btn{display:inline-block;border:1px solid var(--cyan);color:var(--cyan);padding:10px 14px;margin:6px 8px 6px 0;text-transform:uppercase;font-weight:700}
+.btn.gold{border-color:var(--gold);color:var(--gold)}.btn.purple{border-color:var(--purple);color:var(--purple)}
+ol{padding-left:22px}li{margin:6px 0}
+code,pre{font-family:var(--mono);color:var(--gold)}
+pre{border:1px solid var(--line);padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+ul.apps{list-style:none;padding:0;margin:0}
+ul.apps li{display:grid;grid-template-columns:44px 1fr auto auto 52px;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;margin:0}
+ul.apps img{width:44px;height:44px;border-radius:10px}
+.m{color:var(--dim);font-size:11px}.f{font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:12px}.grid img{width:100%;border-radius:22%}

@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Movie Tally</title>
+<meta name="claude:search" content="A tally counter app for movie nights: tap a big button to add a tick each time a movie is watched, with a side menu to switch movies and each counter screen themed in its own colors. Includes a spin-the-wheel random movie picker, a watchlist tagged by streaming service with Netflix history import, stats with streaks and recent history, and backup. Like a clicker counter crossed with a movie night decision wheel.">
+<meta name="theme-color" content="#0f3d2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#15131c);--ink:light-dark(#1b1726,#f1edf7);--mut:light-dark(#5f596d,#aaa3b9);--card:light-dark(#ffffff,#201d2a);--line:light-dark(#e2ddd2,#332e40);--acc:#ff6a13;--accInk:#1d0b00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.disp{font-family:Bungee,Impact,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grow{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100dvh}
+.nav{position:fixed;inset:0 auto 0 0;width:min(86vw,310px);transform:translateX(-105%);transition:transform .25s ease;z-index:40;background:var(--card);overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px;box-shadow:0 0 40px #0004}
+body.open .nav{transform:none}
+.scrim{position:fixed;inset:0;background:#0008;z-index:35;opacity:0;pointer-events:none;transition:opacity .25s}
+body.open .scrim{opacity:1;pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 12px;font-size:22px}
+.brand svg{width:30px;height:30px;color:var(--acc)}
+.sec{font-size:13px;font-weight:800;color:var(--mut);margin:14px 8px 4px;display:flex;align-items:center;justify-content:space-between}
+.sec button{border:0;background:none;color:var(--mut);font-weight:800;font-size:13px;min-height:32px;padding:0 6px;border-radius:8px}
+.mlist{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.mlist li{display:flex;align-items:center;gap:4px}
+.mi{flex:1}
+.mi,.nl{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;text-decoration:none;font-weight:800;min-height:48px}
+.mi:hover,.nl:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.mi.on,.nl.on{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.dot{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.dot svg{width:22px;height:22px}
+.nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct{font-family:Bungee;font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}
+.nl svg{width:22px;height:22px;flex:none;margin:0 6px}
+.addm{margin:6px 0 0;border:2px dashed var(--line);background:none;border-radius:12px;min-height:46px;font-weight:800;color:var(--mut)}
+.addm:hover{border-color:var(--acc);color:var(--ink)}
+.ro{display:flex;gap:2px}
+.sync{margin:auto 8px 0;padding-top:16px;font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.sync i{width:9px;height:9px;border-radius:50%;background:#999;flex:none}
+.sync[data-s=synced] i{background:#2fbf71}.sync[data-s=error] i,.sync[data-s=slow] i{background:#e0a100}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--hb,var(--bg));color:var(--hi,var(--ink));transition:background .3s}
+.top .disp{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;flex:none;color:inherit;text-decoration:none}
+.ib:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.ib svg{width:24px;height:24px}
+.ib.sm{width:32px;height:32px;font-weight:900}
+.ib:disabled{opacity:.3}
+@media(min-width:900px){.app{grid-template-columns:290px minmax(0,1fr)}.nav{position:sticky;top:0;height:100dvh;transform:none;width:auto;z-index:1;box-shadow:none;border-right:1px solid var(--line)}#menuBtn,.scrim{display:none}}
+</style>
+<div class="app">
+<aside class="nav" id="nav" aria-label="Menu">
+  <div class="brand disp"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="14" width="52" height="40" rx="8"/><path d="M6 26h52M18 14l6 12M32 14l6 12M46 14l6 12"/></svg>Movie Tally</div>
+  <div class="sec">Movies <button data-act="reorder" id="roBtn">Reorder</button></div>
+  <ul class="mlist" id="mlist"></ul>
+  <button class="addm" data-act="addMovie">+ Add a movie</button>
+  <div class="sec">More</div>
+  <a class="nl" href="#wheel" data-v="wheel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>Spin the wheel</a>
+  <a class="nl" href="#watchlist" data-v="watchlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Watchlist</a>
+  <a class="nl" href="#stats" data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats &amp; history</a>
+  <a class="nl" href="#backup" data-v="backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Backup &amp; options</a>
+  <p class="sync" id="sync" data-s="local"><i></i><span>Saved on this device</span></p>
+</aside>
+<div class="scrim" data-act="closeMenu"></div>
+<div>
+<header class="top">
+  <button class="ib" id="menuBtn" data-act="menu" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <span class="disp grow" id="hTitle">Movie Tally</span>
+  <a class="ib" href="#wheel" aria-label="Spin the wheel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></a>
+  <a class="ib" href="#stats" aria-label="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></a>
+</header>
+<style>
+.ctr{position:relative;overflow:hidden;min-height:calc(100dvh - 60px - env(safe-area-inset-top));background:var(--mbg);color:var(--mink);display:flex;flex-direction:column;align-items:center;padding:12px 16px calc(28px + env(safe-area-inset-bottom));text-align:center;gap:14px;transition:background .3s,color .3s;user-select:none}
+.bgm{position:absolute;width:min(130vw,820px);right:-30%;top:-8%;opacity:.1;color:var(--macc);pointer-events:none}
+.ttl{display:flex;align-items:center;gap:8px;width:100%;max-width:640px;justify-content:space-between;position:relative}
+.ttl h1{font-size:clamp(26px,6vw,48px);overflow-wrap:anywhere}
+.arrow{width:44px;height:44px;border-radius:50%;border:2px solid color-mix(in srgb,var(--mink) 40%,transparent);background:transparent;color:var(--mink);font-size:26px;line-height:1;display:grid;place-items:center;flex:none}
+.lbl{margin:-6px 0 0;font-weight:800;opacity:.8;position:relative}
+.count{font-family:Bungee;font-size:clamp(92px,24vw,190px);line-height:.92;font-variant-numeric:tabular-nums;color:var(--macc);position:relative}
+.count.bump{animation:bump .25s}
+@keyframes bump{40%{transform:scale(1.1)}}
+.tw{position:relative}
+.tally{width:min(60vw,220px);aspect-ratio:1;border-radius:50%;border:0;background:var(--macc);color:var(--mbg);box-shadow:0 10px 0 color-mix(in srgb,var(--macc) 55%,#000),0 18px 40px #0006;transition:transform .07s,box-shadow .07s;display:grid;place-content:center;gap:2px;position:relative}
+.tally:active,.tally.hit{transform:translateY(8px);box-shadow:0 2px 0 color-mix(in srgb,var(--macc) 55%,#000),0 6px 16px #0005}
+.tally b{font-family:Bungee;font-weight:400;font-size:clamp(46px,12vw,68px);line-height:1}
+.tally small{font-weight:900;font-size:14px}
+.fl{position:absolute;left:50%;top:0;font-family:Bungee;font-size:30px;color:var(--macc);pointer-events:none;animation:up .8s ease-out forwards}
+@keyframes up{to{transform:translate(-50%,-90px);opacity:0}}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;position:relative;margin-top:6px}
+.acts button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid color-mix(in srgb,var(--mink) 30%,transparent);background:color-mix(in srgb,var(--mink) 8%,transparent);color:var(--mink);font-weight:800}
+.acts button:hover{background:color-mix(in srgb,var(--mink) 16%,transparent)}
+.st4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:640px;position:relative}
+.st4 div{background:color-mix(in srgb,var(--mink) 9%,transparent);border-radius:14px;padding:10px 6px}
+.st4 b{display:block;font-family:Bungee;font-weight:400;font-size:20px;line-height:1.2;color:var(--macc)}
+.st4 span{font-size:13px;font-weight:700;opacity:.85}
+@media(max-width:520px){.st4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mile{width:100%;max-width:640px;position:relative;text-align:start;font-weight:800;font-size:14px}
+.bar{height:12px;border-radius:99px;background:color-mix(in srgb,var(--mink) 14%,transparent);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--macc);border-radius:99px;transition:width .3s}
+.stars{display:flex;gap:2px;align-items:center;position:relative;font-weight:800;font-size:14px}
+.stars button{border:0;background:none;color:var(--macc);font-size:28px;width:40px;height:44px;line-height:1}
+.hint{font-size:13px;opacity:.7;margin:0;position:relative}
+.nod{margin:-8px 0 0;font-size:14px;font-style:italic;opacity:.75;max-width:40ch;position:relative}
+.fxl{position:absolute;inset:0;pointer-events:none}
+.ctr[data-fx=heist] .fxl{background:repeating-linear-gradient(115deg,transparent 0 78px,#ff3b3b26 78px 80px),repeating-linear-gradient(65deg,transparent 0 78px,#ff3b3b1c 78px 80px)}
+.ctr[data-fx=arcade] .fxl{background:repeating-linear-gradient(0deg,#ffffff07 0 2px,transparent 2px 4px),radial-gradient(circle at 50% 46%,#000 0 70px,#7a2cff55 74px,#ff3ea522 140px,transparent 260px)}
+.ctr[data-fx=portal] .fxl{background:repeating-radial-gradient(circle at 50% 46%,transparent 0 28px,#e3262e18 28px 33px)}
+.fxl i{position:absolute;width:54px;color:var(--macc);opacity:.2;animation:drift 8s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(28px,-36px) rotate(10deg)}}
+</style>
+<main id="view"></main>
+</div>
+</div>
+
+<style>
+.page{max-width:1040px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
+.page h2{font-size:clamp(30px,6vw,46px);margin-bottom:6px}
+.sub{color:var(--mut);margin:0 0 18px;max-width:62ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.lab{font-size:13px;font-weight:800;color:var(--mut);margin:14px 0 6px}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--acc);color:var(--accInk);font-weight:900;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.sec{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn.danger{background:#d6334a;color:#fff}
+.btn:disabled{opacity:.4}
+input:not([type=checkbox]):not([type=file]),select,textarea{font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 12px;width:100%}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);flex:none}
+label{display:block;font-weight:800;font-size:14px}
+label>input,label>select{margin-top:4px}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:0 12px;border-radius:99px;border:2px solid var(--line);background:transparent;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.off{opacity:.45;text-decoration:line-through}
+.chip i{width:10px;height:10px;border-radius:50%;flex:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:none;min-height:40px;border-radius:9px;font-weight:800;font-size:14px}
+.seg button.on{background:var(--card);box-shadow:0 1px 4px #0002}
+.empty{text-align:center;padding-top:15vh}
+</style>
+
+<style>
+.wgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:820px){.wgrid{grid-template-columns:minmax(0,1fr)}}
+.ww{position:relative;width:min(100%,480px);margin:0 auto;aspect-ratio:1}
+.ww canvas{width:100%;height:100%;display:block}
+.ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--ink);filter:drop-shadow(0 2px 2px #0005);z-index:2}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26%;aspect-ratio:1;border-radius:50%;border:5px solid var(--bg);background:var(--acc);color:var(--accInk);font-family:Bungee;font-size:clamp(16px,4vw,22px);box-shadow:0 6px 18px #0005}
+.hub:disabled{filter:grayscale(.6)}
+.wl{max-height:190px;overflow:auto;padding:2px}
+.hist{margin:0;padding-left:20px;color:var(--mut);font-size:14px}
+.hist b{color:var(--ink)}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,170px) auto;gap:8px;margin-bottom:12px}
+@media(max-width:560px){.addrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.addrow input{grid-column:1/-1}}
+details.card{margin-bottom:14px}
+details summary{font-weight:900;cursor:pointer;min-height:28px}
+details p{font-size:14px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.row select{width:auto;flex:1}
+.wlist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.wi{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.wi.done .wt b{text-decoration:line-through;opacity:.55}
+.wt{flex:1;display:flex;flex-direction:column;gap:3px}
+.wt b{overflow-wrap:anywhere}
+.pill{align-self:flex-start;font-size:12px;font-weight:900;padding:2px 9px;border-radius:99px;color:#fff}
+.mini{min-height:38px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:none;font-weight:800;font-size:13px;text-decoration:none;display:inline-flex;align-items:center}
+@media(max-width:480px){.wi{flex-wrap:wrap}.wt{flex-basis:calc(100% - 40px)}.wi .mini{flex:1;justify-content:center}}
+</style>
+
+<style>
+.hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.hero div{background:var(--acc);color:var(--accInk);border-radius:18px;padding:14px}
+.hero div:nth-child(n+2){background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.hero b{display:block;font-family:Bungee;font-weight:400;font-size:clamp(28px,6vw,44px);line-height:1.1}
+.hero span{font-weight:800;font-size:14px}
+@media(max-width:600px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.card h3{font-size:20px;margin-bottom:12px}
+.br{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:8px 0;font-weight:800;font-size:14px}
+.br>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br .tr{height:22px;border-radius:7px;background:color-mix(in srgb,var(--ink) 7%,transparent);overflow:hidden}
+.br .tr i{display:block;height:100%;border-radius:7px}
+.br b{font-family:Bungee;font-weight:400;text-align:end}
+.cols{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:150px}
+.cols div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:11px;color:var(--mut);font-weight:800}
+.cols i{display:block;width:100%;background:var(--acc);border-radius:5px 5px 2px 2px;min-height:3px}
+.cols .z i{background:var(--line)}
+.log{list-style:none;margin:0;padding:0;font-size:14px}
+.log li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.log li:last-child{border:0}
+.log .d{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:12px;flex:none}
+.log span{flex:1}
+.log time{color:var(--mut);font-size:13px;white-space:nowrap}
+.opts .tog{border-bottom:1px solid var(--line)}
+textarea{resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:13px!important}
+</style>
+
+<style>
+dialog{border:0;border-radius:22px;padding:0;width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 40px);background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0007}
+dialog::backdrop{background:#0009}
+#dIn{padding:20px;display:grid;gap:12px}
+#dIn h3{font-size:24px}
+.mut{color:var(--mut);margin:0}
+.drow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.stepper{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:6px}
+.stepper input{text-align:center;font-family:Bungee;font-size:24px!important}
+.stepper .btn{padding:0 10px}
+.prev{display:flex;align-items:center;gap:12px;border-radius:16px;padding:14px;font-family:Bungee;font-size:20px}
+.prev svg{width:40px;height:40px;flex:none}
+.prev b{flex:1;font-weight:400;overflow-wrap:anywhere}
+.prev span{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex:none}
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sw button{aspect-ratio:1.4;border-radius:12px;border:3px solid transparent;display:grid;place-items:center}
+.sw button i{width:16px;height:16px;border-radius:50%;background:currentColor}
+.sw button[aria-pressed=true],.mo button[aria-pressed=true]{border-color:var(--ink)}
+.mo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.mo button{aspect-ratio:1.4;border-radius:12px;border:3px solid var(--line);background:none;display:grid;place-items:center}
+.mo svg{width:28px;height:28px}
+.win{text-align:center}
+.win h2{font-size:clamp(30px,8vw,42px);margin:4px 0 8px;overflow-wrap:anywhere}
+.win .drow{justify-content:center}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;font-weight:800;z-index:60;transition:transform .25s;max-width:calc(100% - 24px);min-height:48px}
+#toast.on{transform:translate(-50%,0)}
+#toast button{border:0;background:var(--acc);color:var(--accInk);border-radius:10px;min-height:38px;padding:0 14px;font-weight:900}
+#toast span:only-child{padding-right:10px}
+.cf{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.cf i{position:absolute;left:var(--x);top:-20px;width:10px;height:16px;border-radius:3px;animation:fall var(--d) cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+</style>
+<dialog id="dlg"><div id="dIn"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+const hex=(c,f)=>/^#[0-9a-f]{6}$/i.test(c||'')?c:f;
+const TAU=Math.PI*2;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const MOT={
+ vault:'<circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="10"/><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M50.4 13.6l-5 5M18.6 45.4l-5 5M32 32l6-6"/>',
+ controller:'<path d="M18 20h28a12 12 0 0 1 11.5 15.5l-3.6 11a6 6 0 0 1-10 2.4L38 43H26l-5.9 5.9a6 6 0 0 1-10-2.4l-3.6-11A12 12 0 0 1 18 20z"/><path d="M20 28v10M15 33h10"/><path d="M42 29h.01M48 35h.01M42 37h.01" stroke-width="6"/>',
+ play:'<rect x="5" y="12" width="54" height="40" rx="11"/><path d="M27 23l14 9-14 9z"/>',
+ ghost:'<path d="M14 56V28a18 18 0 0 1 36 0v28l-6-5-6 5-6-5-6 5-6-5z"/><path d="M25 28h.01M39 28h.01" stroke-width="7"/><path d="M28 38q4 3 8 0"/>',
+ film:'<circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="3"/><circle cx="32" cy="17" r="5"/><circle cx="32" cy="47" r="5"/><circle cx="17" cy="32" r="5"/><circle cx="47" cy="32" r="5"/>',
+ star:'<path d="M32 6l7.6 16.4L58 24.5 44.5 37l3.3 18L32 46.5 16.2 55l3.3-18L6 24.5l18.4-2.1z"/>',
+ popcorn:'<path d="M15 27h34l-5 31H20z"/><path d="M27 27l1 31M37 27l-1 31"/><path d="M16 27a6 6 0 0 1 4-10 7 7 0 0 1 12-4 7 7 0 0 1 12 4 6 6 0 0 1 4 10"/>',
+ rocket:'<path d="M32 5c10 8 14 20 12 35H20C18 25 22 13 32 5z"/><circle cx="32" cy="23" r="5"/><path d="M20 40l-8 10h10M44 40l8 10H42M27 50l5 8 5-8"/>',
+ heart:'<path d="M32 54S8 40 8 24a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 16-24 30-24 30z"/>',
+ card:'<rect x="14" y="5" width="36" height="54" rx="5"/><circle cx="32" cy="27" r="10"/><path d="M26 20q3 7 0 14M38 20q-3 7 0 14M21 48h22"/>',
+ portal:'<path d="M32 32m-3 0a3 3 0 1 1 6 0a7 7 0 1 1-14 0a11 11 0 1 1 22 0a15 15 0 1 1-30 0a19 19 0 1 1 38 0a23 23 0 1 1-46 0"/>',
+ crown:'<path d="M8 48l-2-30 14 12 12-18 12 18 14-12-2 30z"/><path d="M8 56h48"/>'};
+const icon=(m,cls='')=>`<svg class="${cls}" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MOT[m]||MOT.film}</svg>`;
+const PRE=[
+ {n:'Vault',bg:'#0f3d2e',ink:'#f3f0e2',acc:'#f2c14e'},
+ {n:'Arcade',bg:'#1a0b3d',ink:'#f1eaff',acc:'#00e5ff'},
+ {n:'Pop',bg:'#ffd400',ink:'#141414',acc:'#e3262e'},
+ {n:'Spectral',bg:'#0d2b33',ink:'#e6fff8',acc:'#7ef9d4'},
+ {n:'Splat',bg:'#ff6a13',ink:'#1d0b00',acc:'#1d0b00'},
+ {n:'Bubblegum',bg:'#ff5fa2',ink:'#2a0016',acc:'#ffffff'},
+ {n:'Ocean',bg:'#0a4dbd',ink:'#eef5ff',acc:'#ffe14d'},
+ {n:'Cherry',bg:'#2a0a0f',ink:'#ffeef0',acc:'#ff4d5e'},
+ {n:'Mint',bg:'#d9f7e8',ink:'#0c3324',acc:'#0f8a5f'},
+ {n:'Grape',bg:'#4b1d7a',ink:'#f6eaff',acc:'#c6ff3d'}];
+const th=i=>({bg:PRE[i].bg,ink:PRE[i].ink,acc:PRE[i].acc});
+const BUILT={
+ swindle:{name:'Swindle',label:'times watched',motif:'card',order:0,bg:'#0f3d2e',ink:'#f3f0e2',acc:'#f2c14e',mins:91,fx:'heist',tap:'add to the score',
+  nod:'The job: win back one very valuable baseball card.',wins:['The crew is assembled.','Clean getaway.','The vault never stood a chance.','Card recovered. Again.']},
+ bestplayer:{name:'Best Player',label:'times watched',motif:'controller',order:1,bg:'#0b0620',ink:'#f1eaff',acc:'#00e5ff',mins:83,fx:'arcade',tap:'press start',
+  nod:'Q vs Prodigy, with $175,000 on the line in Black Hole.',wins:['New high score!','Achievement unlocked.','Prodigy would be impressed.','Still the best player.']},
+ smosh:{name:'SMOSH the Movie',label:'times watched',motif:'portal',order:2,bg:'#ffd400',ink:'#141414',acc:'#e3262e',mins:84,fx:'portal',tap:'hit replay',
+  nod:'Two best friends, one embarrassing video, and a portal to fix it.',wins:['Going viral.','Reunion ready.','History rewritten.','The portal stays open.']},
+ ghostmates:{name:'GhostMates',label:'times watched',motif:'ghost',order:3,bg:'#0d2b33',ink:'#e6fff8',acc:'#7ef9d4',mins:85,fx:'ghost',tap:'boo!',
+  nod:'New apartment, fully furnished. Ghost roommate included.',wins:['Spooky.','Unfinished business: one more rewatch.','Still haunting the couch.','Moving on? Not yet.']}};
+const THEME=['name','label','motif','bg','ink','acc','mins'];
+const dur=m=>{m=Math.round(m||0);if(!m)return '0m';const d=Math.floor(m/1440),h=Math.floor(m%1440/60),n=m%60;return d?`${d}d ${h}h`:h?`${h}h ${n}m`:`${n}m`};
+const SVC={netflix:['Netflix','#e50914'],paramount:['Paramount+','#0064ff'],disney:['Disney+','#113ccf'],hbo:['HBO Max','#5822b4'],hulu:['Hulu','#18b35f'],prime:['Prime Video','#0089ba'],peacock:['Peacock','#c99400'],apple:['Apple TV','#55555a'],owned:['Owned / disc','#b5651d'],other:['Other','#7a7a7a']};
+const svcOpts=sel=>Object.entries(SVC).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${v[0]}</option>`).join('');
+const MS=[5,10,25,50,75,100,150,200,250,300,400,500,750,1000];
+
+/* ---------- dates ---------- */
+const dkey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const lastDays=n=>{const d=new Date(),o=[];for(let i=n-1;i>=0;i--)o.push(dkey(new Date(d.getFullYear(),d.getMonth(),d.getDate()-i)));return o};
+const sumDays=(days,keys)=>keys.reduce((s,k)=>s+Math.max(0,(days||{})[k]||0),0);
+function streak(list){const has=k=>list.some(d=>((d||{})[k]||0)>0);const d=new Date();if(!has(dkey(d)))d.setDate(d.getDate()-1);let n=0;while(has(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function ago(t){if(!t)return 'Never';const s=(Date.now()-t)/1000;if(s<60)return 'Just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';const d=Math.floor(s/86400);return d===1?'Yesterday':d<30?d+' days ago':new Date(t).toLocaleDateString()}
+
+/* ---------- state ---------- */
+const LS='movietally.v1';
+let docs={},synced=false,cur=null;
+try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&typeof s.docs==='object'){docs=s.docs;synced=!!s.synced}cur=localStorage.getItem(LS+'.cur')}catch(e){}
+let lsT;
+function saveLocal(){clearTimeout(lsT);lsT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify({docs,synced}))}catch(e){}},150)}
+function saveCur(){try{localStorage.setItem(LS+'.cur',cur||'')}catch(e){}}
+
+function base(key){
+ if(docs[key])return clone(docs[key]);
+ if(key.startsWith('m_')&&BUILT[key.slice(2)])return {count:0,days:{},recent:[],rating:0,...clone(BUILT[key.slice(2)])};
+ return {};
+}
+function movie(id){
+ if(!id)return null;const d=docs['m_'+id],b=BUILT[id];if(!d&&!b)return null;
+ const dd={...(d||{})};if(b&&!dd.themed)THEME.forEach(k=>delete dd[k]);
+ const m={count:0,days:{},recent:[],rating:0,label:'times watched',motif:'film',order:99,mins:0,...(b||{}),...dd,id};
+ return m.deleted?null:m;
+}
+function movies(){
+ const ids=new Set([...Object.keys(BUILT),...Object.keys(docs).filter(k=>k.startsWith('m_')).map(k=>k.slice(2))]);
+ return [...ids].map(movie).filter(Boolean).sort((a,b)=>(a.order-b.order)||String(a.name).localeCompare(b.name));
+}
+const watch=()=>Object.entries(docs).filter(([k])=>k.startsWith('w_')).map(([k,v])=>({...v,id:k.slice(2)})).sort((a,b)=>(b.added||0)-(a.added||0));
+const P=()=>({sound:true,vib:true,src:'movies',svc:'all',weight:false,skip:true,excl:[],spins:[],last:'',...(docs.prefs||{})});
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* every change goes through mut(); fn gets a copy and returns the new doc, null to delete, false to skip */
+let undo=[],awaiting=true,preOps=[],col=null;
+function mut(key,fn,{u=true}={}){
+ const prev=docs[key]?clone(docs[key]):null;const nx=fn(base(key));if(nx===false)return false;
+ if(u){undo.push({key,prev});if(undo.length>80)undo.shift()}
+ if(nx===null)delete docs[key];else docs[key]=nx;
+ if(awaiting)preOps.push({key,fn});
+ queue(key);return true;
+}
+const setP=patch=>mut('prefs',d=>({...d,...patch}),{u:false});
+function doUndo(){
+ const u=undo.pop();if(!u){toast('Nothing to undo');return}
+ if(u.prev)docs[u.key]=u.prev;else delete docs[u.key];
+ const p=clone(u.prev);if(awaiting)preOps.push({key:u.key,fn:()=>clone(p)});
+ queue(u.key);render();toast('Undone');
+}
+
+/* ---------- account sync ---------- */
+const pend={};let active=0;const waiters=[];
+const busy=k=>{const p=pend[k];return !!(p&&(p.t||p.b))};
+async function slot(){if(active>=4)await new Promise(r=>waiters.push(r));active++}
+function rel(){active--;const w=waiters.shift();if(w)w()}
+function queue(k){saveLocal();if(!col||awaiting)return;const p=pend[k]||(pend[k]={});clearTimeout(p.t);p.t=setTimeout(()=>{p.t=0;flush(k)},400)}
+async function flush(k,retry){
+ const p=pend[k];if(p.b){p.a=1;return}p.b=1;await slot();let again=false;
+ try{const d=docs[k];if(d)await col.doc(k).set(clone(d));else await col.doc(k).delete();setSync('synced')}
+ catch(e){const c=e&&e.code;if(c==='unavailable'&&!retry)again=true;else setSync('error',c==='quota_exceeded'?'Account storage is full. Remove some watchlist titles.':'')}
+ rel();p.b=0;
+ if(again){p.t=setTimeout(()=>{p.t=0;flush(k,1)},700+Math.random()*900);return}
+ if(p.a){p.a=0;flush(k)}
+}
+const SYNC={local:'Saved on this device',connecting:'Connecting to your account…',slow:'Can’t reach your account yet. Changes are kept here and will sync.',synced:'Synced to your account. Open it on any device.',error:'Couldn’t sync. Changes are saved on this device.'};
+function setSync(s,msg){const el=$('#sync');el.dataset.s=s;el.lastElementChild.textContent=msg||SYNC[s];if(msg)toast(msg)}
+let loadT;
+function onSnap(snap){
+ const isLive=!snap.metadata.fromCache;
+ if(awaiting){
+  if(!isLive)return;
+  clearTimeout(loadT);awaiting=false;
+  if(snap.empty&&!synced&&Object.keys(docs).length){Object.keys(docs).forEach(queue)}
+  else{
+   const nd={};snap.docs.forEach(d=>nd[d.id]=clone(d.data()));docs=nd;
+   preOps.forEach(o=>{const r=o.fn(base(o.key));if(r===false)return;if(r===null)delete docs[o.key];else docs[o.key]=r;queue(o.key)});
+  }
+  preOps=[];undo=[];synced=true;setSync('synced');saveLocal();render();return;
+ }
+ const seen=new Set();
+ snap.docs.forEach(d=>{seen.add(d.id);if(!busy(d.id))docs[d.id]=clone(d.data())});
+ if(isLive)Object.keys(docs).forEach(k=>{if(!seen.has(k)&&!busy(k))delete docs[k]});
+ saveLocal();render();
+}
+(async()=>{
+ const C=window.claude;
+ if(!C||!C.use){awaiting=false;preOps=[];return}
+ setSync('connecting');
+ try{
+  const [db,user]=await Promise.all([C.use('db'),C.use('user')]);
+  const id=user&&await user.id();
+  if(!db||!id){awaiting=false;preOps=[];setSync('local');return}
+  col=db.collection('data/users/'+id);
+  loadT=setTimeout(()=>setSync('slow'),10000);
+  col.onSnapshot(onSnap,()=>{clearTimeout(loadT);col=null;awaiting=false;preOps=[];setSync('error')});
+ }catch(e){awaiting=false;preOps=[];col=null;setSync('local')}
+})();
+let dl=null;
+if(window.claude&&window.claude.use)window.claude.use('downloads').then(x=>{dl=x;if(view==='backup'&&x){built='';render()}}).catch(()=>{});
+
+/* ---------- feedback ---------- */
+let ac;
+function beep(f=660,d=.08,type='square',vol=.05,delay=0){
+ if(!P().sound)return;
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+delay;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}
+}
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.16,'square',.05,i*.1));
+function vib(ms){if(!P().vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function confetti(colors){
+ if(reduced)return;const w=document.createElement('div');w.className='cf';
+ w.innerHTML=Array.from({length:70},()=>`<i style="--x:${Math.random()*100}vw;--dx:${(Math.random()-.5)*200}px;--r:${Math.random()*900-450}deg;--d:${1.2+Math.random()*1.4}s;background:${colors[Math.floor(Math.random()*colors.length)]};animation-delay:${Math.random()*.3}s"></i>`).join('');
+ document.body.appendChild(w);setTimeout(()=>w.remove(),3200);
+}
+let tT;
+function toast(msg,undoable){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${undoable?'<button data-act="undo">Undo</button>':''}`;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),undoable?5500:2400)}
+
+/* ---------- dialog ---------- */
+const dlg=$('#dlg'),dIn=$('#dIn');
+function openDlg(h){dIn.innerHTML=h;if(!dlg.open)dlg.showModal();return dIn}
+function closeDlg(){if(dlg.open)dlg.close()}
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))closeDlg()});
+function confirmBox(title,text,ok,fn,danger=true){
+ openDlg(`<h3>${esc(title)}</h3><p class="mut">${esc(text)}</p><div class="drow"><span class="grow"></span><button class="btn sec" data-close>Cancel</button><button class="btn ${danger?'danger':''}" id="cOk">${esc(ok)}</button></div>`);
+ $('#cOk').onclick=()=>{closeDlg();fn()};
+}
+
+/* ---------- routing ---------- */
+let view='movie',built='',reorder=false;
+const V=$('#view');
+function route(){
+ const h=decodeURIComponent(location.hash.slice(1));
+ if(h.startsWith('movie-')){view='movie';if(movie(h.slice(6))){cur=h.slice(6);saveCur()}}
+ else if(['wheel','watchlist','stats','backup'].includes(h))view=h;else view='movie';
+ document.body.classList.remove('open');render();
+}
+window.addEventListener('hashchange',route);
+const goMovie=id=>{cur=id;saveCur();if(location.hash==='#movie-'+id)route();else location.hash='movie-'+id};
+function go(dir){const ms=movies();if(ms.length<2)return;const i=ms.findIndex(m=>m.id===cur);goMovie(ms[(i+dir+ms.length)%ms.length].id)}
+
+function setHead(m,title){
+ const r=document.documentElement.style;
+ if(m){r.setProperty('--hb',hex(m.bg,'#222'));r.setProperty('--hi',hex(m.ink,'#fff'))}else{r.removeProperty('--hb');r.removeProperty('--hi')}
+ $('#hTitle').textContent=title;
+ const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=m?hex(m.bg,'#222'):getComputedStyle(document.body).backgroundColor;
+}
+function render(){
+ const ms=movies();if(!ms.find(m=>m.id===cur))cur=ms[0]?ms[0].id:null;
+ renderNav(ms);
+ const key=view+':'+(view==='movie'?cur:'');const fresh=key!==built;built=key;if(fresh)window.scrollTo(0,0);
+ if(view==='movie')counterView(fresh);else if(view==='wheel')wheelView(fresh);else if(view==='watchlist')watchView(fresh);else if(view==='stats')statsView();else backupView(fresh);
+}
+function renderNav(ms){
+ $('#mlist').innerHTML=ms.map((m,i)=>`<li><a class="mi${view==='movie'&&m.id===cur?' on':''}" href="#movie-${esc(m.id)}"><span class="dot" style="background:${hex(m.bg,'#333')};color:${hex(m.acc,'#fff')}">${icon(m.motif)}</span><span class="nm">${esc(m.name)}</span><span class="ct">${m.count||0}</span></a>${reorder?`<span class="ro"><button class="ib sm" data-act="mv" data-d="-1" data-id="${esc(m.id)}" ${i?'':'disabled'} aria-label="Move ${esc(m.name)} up">↑</button><button class="ib sm" data-act="mv" data-d="1" data-id="${esc(m.id)}" ${i<ms.length-1?'':'disabled'} aria-label="Move ${esc(m.name)} down">↓</button></span>`:''}</li>`).join('');
+ document.querySelectorAll('.nl').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
+ $('#roBtn').textContent=reorder?'Done':'Reorder';
+}
+
+/* ---------- counter ---------- */
+function counterView(fresh){
+ const m=movie(cur);
+ if(!m){V.innerHTML=`<div class="page empty"><h2>No movies yet</h2><p class="sub" style="margin-inline:auto">Add a movie to start counting.</p><button class="btn" data-act="addMovie">Add a movie</button></div>`;setHead(null,'Movie Tally');built='';return}
+ if(fresh||!$('#ctr')){
+  V.innerHTML=`<section class="ctr" id="ctr"><div class="fxl" id="fxl"></div>${icon(m.motif,'bgm')}
+  <div class="ttl"><button class="arrow" data-act="prev" aria-label="Previous movie">‹</button><h1 id="cName"></h1><button class="arrow" data-act="next" aria-label="Next movie">›</button></div>
+  <p class="lbl" id="cLbl"></p><p class="nod" id="cNod"></p>
+  <div class="count" id="cCount" aria-live="polite"></div>
+  <div class="tw" id="tw"><button class="tally" id="tally" data-act="plus" aria-label="Add one tally"><b>+1</b><small id="tapT">tap to tally</small></button></div>
+  <div class="acts"><button data-act="minus" aria-label="Take one away">−1</button><button data-act="editTally">Edit tally</button><button data-act="undo">Undo</button><button data-act="editMovie">Theme &amp; name</button></div>
+  <div class="st4"><div><b id="sToday"></b><span>Today</span></div><div><b id="sTime"></b><span id="sTimeL">Time watched</span></div><div><b id="sStreak"></b><span>Day streak</span></div><div><b id="sLast"></b><span>Last tally</span></div></div>
+  <div class="mile"><div id="mTxt"></div><div class="bar"><i id="mBar"></i></div></div>
+  <div class="stars" id="stars"></div>
+  <p class="hint">Space adds one · ← → switch movies · swipe on phones</p></section>`;
+  bindSwipe($('#ctr'));
+ }
+ const c=$('#ctr');
+ c.style.setProperty('--mbg',hex(m.bg,'#222'));c.style.setProperty('--mink',hex(m.ink,'#fff'));c.style.setProperty('--macc',hex(m.acc,'#fc0'));
+ c.querySelector('.bgm').innerHTML=MOT[m.motif]||MOT.film;
+ setHead(m,'');
+ $('#cName').textContent=m.name;$('#cLbl').textContent=m.label||'times watched';
+ const n=m.count||0;$('#cCount').textContent=n;
+ $('#sToday').textContent=Math.max(0,(m.days||{})[dkey()]||0);
+ $('#sTime').textContent=m.mins?dur(n*m.mins):'Add runtime';$('#sTimeL').textContent=m.mins?`Time watched · ${m.mins} min each`:'Time watched';
+ $('#cNod').textContent=m.nod||'';$('#cNod').hidden=!m.nod;$('#tapT').textContent=m.tap||'tap to tally';
+ if(c.dataset.fx!==(m.fx||'')){c.dataset.fx=m.fx||'';$('#fxl').innerHTML=m.fx==='ghost'?[[8,18,0],[78,30,-3],[20,70,-6],[70,78,-2]].map(([x,y,dl])=>`<i style="left:${x}%;top:${y}%;animation-delay:${dl}s">${icon('ghost')}</i>`).join(''):''}
+ $('#sStreak').textContent=streak([m.days]);
+ $('#sLast').textContent=ago(m.last);
+ const next=MS.find(x=>x>n)||Math.ceil((n+1)/500)*500,prev=[0,...MS].filter(x=>x<=n).pop()||0;
+ $('#mTxt').textContent=`Next milestone: ${next} · ${next-n} to go`;
+ $('#mBar').style.width=Math.round((n-prev)/(next-prev)*100)+'%';
+ const r=m.rating||0;
+ $('#stars').innerHTML='<span>Your rating</span>'+[1,2,3,4,5].map(i=>`<button data-act="star" data-v="${i}" aria-label="${i} star${i>1?'s':''}" aria-pressed="${i<=r}">${i<=r?'★':'☆'}</button>`).join('');
+}
+function bindSwipe(el){
+ let x0=null,y0=0;
+ el.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+ el.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dy)<50)go(dx<0?1:-1)},{passive:true});
+}
+function add(n,id=cur){
+ const m=movie(id);if(!m)return;const before=m.count||0;if(n<0&&before<=0)return;
+ mut('m_'+id,d=>{const t=Date.now(),k=dkey();d.count=Math.max(0,(d.count||0)+n);d.days={...(d.days||{})};d.days[k]=(d.days[k]||0)+n;if(d.days[k]<=0)delete d.days[k];if(n>0)d.last=t;d.recent=[{t,d:n,v:d.count},...(d.recent||[])].slice(0,30);return d});
+ const after=before+n;
+ if(view==='movie'&&id===cur){
+  render();
+  const cc=$('#cCount');cc.classList.remove('bump');void cc.offsetWidth;cc.classList.add('bump');
+  if(n>0){const tb=$('#tally');tb.classList.add('hit');setTimeout(()=>tb.classList.remove('hit'),90);const f=document.createElement('span');f.className='fl';f.textContent='+1';$('#tw').appendChild(f);setTimeout(()=>f.remove(),850)}
+ }else render();
+ if(n>0){beep(520+Math.min(after,60)*6,.07);vib(12)}else{beep(260,.08,'triangle');vib(6)}
+ if(n>0&&MS.includes(after)){fanfare();vib([30,40,30]);confetti([hex(m.acc,'#fc0'),hex(m.ink,'#fff'),hex(m.bg,'#222')]);toast(m.wins?`${after}! ${m.wins[MS.indexOf(after)%m.wins.length]}`:`${m.name}: ${after} ${m.label||'tallies'}!`)}
+}
+function setCount(id,v){
+ const m=movie(id);if(!m||v===(m.count||0))return;
+ mut('m_'+id,d=>{d.count=v;d.recent=[{t:Date.now(),d:0,set:1,v},...(d.recent||[])].slice(0,30);return d});
+ render();toast(`Tally set to ${v}`,true);
+}
+function tallyDlg(){
+ const m=movie(cur);if(!m)return;
+ openDlg(`<h3>Edit tally</h3><p class="mut">${esc(m.name)} · ${esc(m.label)}</p>
+ <div class="stepper"><button class="btn sec" data-st="-10">−10</button><button class="btn sec" data-st="-1">−1</button><input id="tIn" type="number" inputmode="numeric" min="0" value="${m.count||0}" aria-label="Tally"><button class="btn sec" data-st="1">+1</button><button class="btn sec" data-st="10">+10</button></div>
+ <div class="drow"><button class="btn sec" id="tZero">Reset to 0</button><span class="grow"></span><button class="btn sec" data-close>Cancel</button><button class="btn" id="tSave">Save</button></div>`);
+ dIn.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const i=$('#tIn');i.value=Math.max(0,(Math.floor(+i.value)||0)+ +b.dataset.st)});
+ const save=v=>{closeDlg();setCount(cur,Math.max(0,Math.min(999999,Math.floor(+v)||0)))};
+ $('#tZero').onclick=()=>save(0);$('#tSave').onclick=()=>save($('#tIn').value);
+ $('#tIn').onkeydown=e=>{if(e.key==='Enter')save(e.target.value)};
+}
+function movieDlg(id,preset){
+ const m=id?movie(id):{name:preset||'',label:'times watched',motif:'film',...th(Math.floor(Math.random()*PRE.length))};
+ if(!m)return;const st={bg:hex(m.bg,'#222'),ink:hex(m.ink,'#fff'),acc:hex(m.acc,'#fc0'),motif:m.motif||'film'};
+ openDlg(`<h3>${id?'Edit movie':'Add a movie'}</h3>
+ <div class="prev" id="mPrev"></div>
+ <label>Title<input id="mName" maxlength="60" value="${esc(m.name)}" placeholder="Movie title" autocomplete="off"></label>
+ <label>What are you counting?<input id="mLbl" maxlength="40" value="${esc(m.label)}" placeholder="times watched" autocomplete="off"></label>
+ <label>Runtime in minutes<input id="mMin" type="number" inputmode="numeric" min="0" max="999" value="${m.mins||''}" placeholder="e.g. 90"></label>
+ <p class="mut" style="font-size:13px;margin-top:-6px">Used to add up total time watched.${id&&BUILT[id]?' Looked up from online listings; they can differ by a minute or two.':''}</p>
+ <div><p class="lab" style="margin-top:0">Theme</p><div class="sw" id="mSw">${PRE.map((p,i)=>`<button type="button" data-i="${i}" style="background:${p.bg};color:${p.acc}" aria-label="${p.n} theme"><i></i></button>`).join('')}</div></div>
+ <div><p class="lab" style="margin-top:0">Icon</p><div class="mo" id="mMo">${Object.keys(MOT).map(k=>`<button type="button" data-m="${k}" aria-label="${k} icon">${icon(k)}</button>`).join('')}</div></div>
+ <div class="drow">${id?'<button class="btn danger" id="mDel">Delete</button>':''}<span class="grow"></span><button class="btn sec" data-close>Cancel</button><button class="btn" id="mSave">${id?'Save':'Add movie'}</button></div>`);
+ const paint=()=>{
+  const p=$('#mPrev');p.style.background=st.bg;p.style.color=st.ink;
+  p.innerHTML=`<span style="background:none;color:${st.acc};width:auto;height:auto">${icon(st.motif)}</span><b></b><span style="background:${st.acc};color:${st.bg}">+1</span>`;
+  p.querySelector('b').textContent=$('#mName').value.trim()||'Movie title';
+  dIn.querySelectorAll('#mSw button').forEach(b=>{const q=PRE[b.dataset.i];b.setAttribute('aria-pressed',q.bg===st.bg&&q.acc===st.acc)});
+  dIn.querySelectorAll('#mMo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.motif));
+ };
+ paint();
+ $('#mName').oninput=paint;
+ $('#mSw').onclick=e=>{const b=e.target.closest('button');if(b){Object.assign(st,th(+b.dataset.i));paint()}};
+ $('#mMo').onclick=e=>{const b=e.target.closest('button');if(b){st.motif=b.dataset.m;paint()}};
+ $('#mSave').onclick=()=>{
+  const name=$('#mName').value.trim(),label=$('#mLbl').value.trim()||'times watched',mins=Math.max(0,Math.min(999,Math.round(+$('#mMin').value)||0));
+  if(!name){$('#mName').focus();return}
+  closeDlg();
+  if(id){mut('m_'+id,d=>({...d,name,label,mins,...st,themed:true}));render();toast('Saved',true)}
+  else{const nid=uid('c'),order=Math.max(-1,...movies().map(x=>x.order||0))+1;mut('m_'+nid,()=>({name,label,mins,...st,themed:true,order,count:0,days:{},recent:[],rating:0,created:Date.now()}));goMovie(nid);toast(`Added ${name}`,true)}
+ };
+ if(id)$('#mDel').onclick=()=>confirmBox(`Delete ${m.name}?`,`This removes the movie and its tally of ${m.count||0}. You can undo right after.`,'Delete',()=>{
+  mut('m_'+id,d=>BUILT[id]?{...d,deleted:true}:null);render();toast(`Deleted ${m.name}`,true);
+ });
+ if(!id)setTimeout(()=>$('#mName').focus(),50);
+}
+function moveMovie(id,dir){
+ const ms=movies();const i=ms.findIndex(m=>m.id===id),j=i+dir;if(i<0||j<0||j>=ms.length)return;
+ [ms[i],ms[j]]=[ms[j],ms[i]];ms.forEach((m,k)=>{if(m.order!==k)mut('m_'+m.id,d=>({...d,order:k}),{u:false})});render();
+}
+
+/* ---------- wheel ---------- */
+let rot=0,spinning=false,segs=[],wro=null;
+function shade(h,a){h=hex(h,'#888888');const n=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).map(v=>Math.round(a>0?v+(255-v)*a:v*(1+a)));return '#'+n.map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('')}
+const lum=h=>{h=hex(h,'#888888');const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);return .2126*r+.7152*g+.0722*b};
+function wheelItems(){
+ const p=P(),ex=new Set(p.excl||[]);let all=[];
+ if(p.src!=='watch')movies().forEach(m=>all.push({k:'m:'+m.id,id:m.id,type:'m',name:m.name,fill:hex(m.acc,'#888888'),count:m.count||0}));
+ if(p.src!=='movies')watch().filter(w=>!w.done&&(p.svc==='all'||w.svc===p.svc)).forEach((w,i)=>all.push({k:'w:'+w.id,id:w.id,type:'w',svc:w.svc,name:w.title,fill:shade((SVC[w.svc]||SVC.other)[1],i%2?-.22:.08),count:0}));
+ let it=all.filter(x=>!ex.has(x.k));if(p.skip&&it.length>2)it=it.filter(x=>x.k!==p.last);
+ const max=Math.max(0,...it.map(x=>x.count));it.forEach(x=>x.w=p.weight&&x.type==='m'?(max-x.count+1):1);
+ return {all,it};
+}
+function computeSegs(){const {it}=wheelItems();const tot=it.reduce((s,x)=>s+x.w,0);let a=0;segs=it.map(x=>{const s={...x,a0:a,a1:a+x.w/tot*TAU};a=s.a1;return s})}
+function drawWheel(){
+ const c=$('#wc');if(!c)return;const size=c.clientWidth;if(!size)return;const dpr=window.devicePixelRatio||1;
+ if(c.width!==Math.round(size*dpr)){c.width=Math.round(size*dpr);c.height=Math.round(size*dpr)}
+ const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const r=size/2;g.clearRect(0,0,size,size);
+ const ink=getComputedStyle(document.body).color;
+ g.save();g.translate(r,r);g.rotate(rot);
+ if(!segs.length){g.beginPath();g.arc(0,0,r-6,0,TAU);g.fillStyle='rgba(127,127,127,.2)';g.fill()}
+ segs.forEach(s=>{
+  g.beginPath();g.moveTo(0,0);g.arc(0,0,r-6,s.a0,s.a1);g.closePath();g.fillStyle=s.fill;g.fill();g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=2;g.stroke();
+  const span=s.a1-s.a0,fs=Math.max(11,Math.min(17,r*.07));
+  if(span*r*.62>fs*1.05){g.save();g.rotate((s.a0+s.a1)/2);g.textAlign='right';g.textBaseline='middle';g.fillStyle=lum(s.fill)>.55?'#141414':'#ffffff';g.font=`800 ${fs}px Nunito, system-ui, sans-serif`;
+   let t=s.name,maxW=r*.62;while(t.length>3&&g.measureText(t).width>maxW)t=t.slice(0,-2);if(t!==s.name)t=t.slice(0,-1)+'…';g.fillText(t,r-20,0);g.restore()}
+ });
+ g.restore();g.beginPath();g.arc(r,r,r-4,0,TAU);g.lineWidth=7;g.strokeStyle=ink;g.stroke();
+ for(let i=0;i<24;i++){const a=i/24*TAU;g.beginPath();g.arc(r+Math.cos(a)*(r-4),r+Math.sin(a)*(r-4),2.2,0,TAU);g.fillStyle=i%2?'#ffd400':'#ffffff';g.fill()}
+}
+const at=v=>{const p=(((-Math.PI/2-v)%TAU)+TAU)%TAU;return segs.findIndex(s=>p>=s.a0&&p<s.a1)};
+function spin(){
+ if(spinning||!segs.length)return;
+ const tot=segs.reduce((s,x)=>s+x.w,0);let r=Math.random()*tot,i=0;for(;i<segs.length-1;i++){if(r<segs[i].w)break;r-=segs[i].w}
+ const s=segs[i],off=s.a0+(.12+Math.random()*.76)*(s.a1-s.a0),start=rot,min=start+TAU*(5+Math.random()*2);
+ let end=-Math.PI/2-off;end+=TAU*Math.ceil((min-end)/TAU);
+ const dur=reduced?400:4300+Math.random()*900,t0=performance.now();let last=at(rot);
+ spinning=true;$('#spin').disabled=true;
+ const step=now=>{const t=Math.min(1,(now-t0)/dur),e=1-(1-t)**4;rot=start+(end-start)*e;drawWheel();const k=at(rot);if(k!==last){last=k;beep(1000,.025,'triangle',.035);vib(4)}
+  if(t<1)requestAnimationFrame(step);else{spinning=false;rot%=TAU;const b=$('#spin');if(b)b.disabled=false;win(s)}};
+ requestAnimationFrame(step);
+}
+function win(s){
+ const p=P();setP({last:s.k,spins:[{n:s.name,k:s.k,t:Date.now()},...(p.spins||[])].slice(0,8)});
+ fanfare();vib([20,40,20]);confetti([s.fill,'#ffd400','#ffffff','#ff6a13']);
+ const w=s.type==='w'?docs['w_'+s.id]:null;const sv=w?(SVC[w.svc]||SVC.other)[0]:'';
+ const m=s.type==='m'?movie(s.id):null;
+ openDlg(`<div class="win"><p class="lab">Tonight’s pick</p><h2></h2>${sv?`<p class="mut">On ${esc(sv)}</p>`:m?`<p class="mut">Watched ${m.count||0} times so far</p>`:''}
+ <div class="drow">${m?`<button class="btn" id="wWatch">We’re watching it (+1)</button>`:''}${w?`<a class="btn" target="_blank" rel="noopener" href="https://www.justwatch.com/us/search?q=${encodeURIComponent(w.title)}">Find where to stream</a><button class="btn sec" id="wTally">Add to my tallies</button><button class="btn sec" id="wSeen">Mark watched</button>`:''}</div>
+ <div class="drow"><button class="btn sec" id="wAgain">Spin again</button><button class="btn sec" data-close>Close</button></div></div>`);
+ dIn.querySelector('h2').textContent=s.name;
+ $('#wAgain').onclick=()=>{closeDlg();render();setTimeout(spin,250)};
+ if(m)$('#wWatch').onclick=()=>{closeDlg();goMovie(m.id);setTimeout(()=>add(1,m.id),60)};
+ if(w){$('#wTally').onclick=()=>{closeDlg();promote(s.id)};$('#wSeen').onclick=()=>{closeDlg();mut('w_'+s.id,d=>({...d,done:true}));render();toast('Marked watched',true)}}
+ render();
+}
+function wheelView(fresh){
+ setHead(null,'Spin the wheel');
+ if(fresh||!$('#wc')){
+  V.innerHTML=`<div class="page"><h2>Spin the wheel</h2><p class="sub">Can’t pick? Let the wheel choose tonight’s movie from your tallies, your watchlist, or both.</p>
+  <div class="wgrid"><div><div class="ww"><div class="ptr"></div><canvas id="wc" aria-label="Movie wheel"></canvas><button class="hub" id="spin" data-act="spin">Spin</button></div></div>
+  <div class="card"><p class="lab" style="margin-top:0">Pick from</p><div class="seg" id="srcSeg">${[['movies','My movies'],['watch','Watchlist'],['both','Both']].map(([k,l])=>`<button data-act="src" data-v="${k}">${l}</button>`).join('')}</div>
+  <div id="svcBox"></div>
+  <label class="tog"><input type="checkbox" id="wWeight" data-act="pw"> Favor movies we’ve watched less</label>
+  <label class="tog"><input type="checkbox" id="wSkip" data-act="ps"> Don’t repeat the last pick</label>
+  <p class="lab">On the wheel · tap to leave one out</p><div class="chips wl" id="wItems"></div>
+  <p class="lab">Recent picks</p><ol class="hist" id="wHist"></ol></div></div></div>`;
+  if(wro)wro.disconnect();wro=new ResizeObserver(()=>drawWheel());wro.observe($('#wc'));
+ }
+ const p=P();
+ document.querySelectorAll('#srcSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===p.src));
+ const used=[...new Set(watch().map(w=>w.svc))];
+ $('#svcBox').innerHTML=p.src!=='movies'&&used.length>1?`<p class="lab">Service</p><div class="chips"><button class="chip${p.svc==='all'?' on':''}" data-act="svc" data-v="all">All</button>${used.map(k=>`<button class="chip${p.svc===k?' on':''}" data-act="svc" data-v="${esc(k)}"><i style="background:${(SVC[k]||SVC.other)[1]}"></i>${esc((SVC[k]||SVC.other)[0])}</button>`).join('')}</div>`:'';
+ $('#wWeight').checked=!!p.weight;$('#wSkip').checked=!!p.skip;
+ const {all}=wheelItems(),ex=new Set(p.excl||[]);
+ $('#wItems').innerHTML=all.length?all.map(x=>`<button class="chip${ex.has(x.k)?' off':''}" data-act="excl" data-k="${esc(x.k)}" aria-pressed="${!ex.has(x.k)}"><i style="background:${x.fill}"></i>${esc(x.name)}</button>`).join(''):`<span class="mut">${p.src==='movies'?'Add a movie first.':'Your watchlist is empty. <a href="#watchlist">Add some titles</a>.'}</span>`;
+ $('#wHist').innerHTML=(p.spins||[]).length?p.spins.map(s=>`<li><b>${esc(s.n)}</b> · ${esc(ago(s.t))}</li>`).join(''):'<li>No spins yet</li>';
+ if(!spinning){computeSegs();drawWheel();$('#spin').disabled=!segs.length}
+}
+
+/* ---------- watchlist ---------- */
+let wFilter='all';
+function addWatch(title,svc,{u=true,t=Date.now()}={}){title=String(title).trim().slice(0,120);if(!title)return false;const id=uid('w');mut('w_'+id,()=>({title,svc:SVC[svc]?svc:'other',added:t}),{u});return true}
+function promote(wid){
+ const w=docs['w_'+wid];if(!w)return;
+ const ex=movies().find(m=>m.name.toLowerCase()===String(w.title).toLowerCase());
+ if(ex){goMovie(ex.id);return}
+ movieDlg(null,w.title);
+}
+function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+const showName=t=>{const p=t.split(': ');return p.length>1&&/season|series|episode|chapter|part|volume|book|limited|collection|staffel|temporada/i.test(p.slice(1).join(': '))?p[0].trim():t.trim()};
+function bulkAdd(titles,svc){
+ const have=new Set(watch().map(w=>String(w.title).toLowerCase()));const seen=new Set();let n=0;const t=Date.now();
+ for(const raw of titles){const s=String(raw).trim();const k=s.toLowerCase();if(!s||have.has(k)||seen.has(k))continue;seen.add(k);if(n>=200)break;addWatch(s,svc,{u:false,t:t-n});n++}
+ render();toast(n?`Added ${n} title${n>1?'s':''}`:'Nothing new to add');
+}
+function watchView(fresh){
+ setHead(null,'Watchlist');
+ if(fresh||!$('#wList')){
+  V.innerHTML=`<div class="page"><h2>Watchlist</h2><p class="sub">Netflix and Paramount+ don’t let other apps read your lists, so keep your queue here. Tag each title with its service and the wheel can shuffle all of them, or just one service.</p>
+  <form class="card addrow" id="wAdd"><input id="wTitle" placeholder="Add a title…" maxlength="120" autocomplete="off" aria-label="Title"><select id="wSvc" aria-label="Service">${svcOpts('netflix')}</select><button class="btn">Add</button></form>
+  <details class="card"><summary>Paste a list or import from Netflix</summary>
+   <p>Paste one title per line:</p><textarea id="bulk" rows="5" placeholder="One title per line"></textarea>
+   <div class="row"><select id="bulkSvc" aria-label="Service for pasted titles">${svcOpts('paramount')}</select><button class="btn sec" id="bulkAdd" type="button">Add all</button></div>
+   <p>Netflix lets you download your viewing history: on netflix.com go to Account, pick your profile, open Viewing activity and choose Download all. Then pick that file here and every show or movie in it joins your list (newest 200).</p>
+   <input type="file" id="nfFile" accept=".csv,text/csv">
+   <p>Open your lists: <a href="https://www.netflix.com/browse/my-list" target="_blank" rel="noopener">Netflix My List</a> · <a href="https://www.paramountplus.com/" target="_blank" rel="noopener">Paramount+</a></p>
+  </details>
+  <div class="chips" id="wFil"></div><ul class="wlist" id="wList"></ul></div>`;
+  $('#wAdd').onsubmit=e=>{e.preventDefault();const i=$('#wTitle');if(addWatch(i.value,$('#wSvc').value)){i.value='';render();toast('Added',true)}i.focus()};
+  $('#bulkAdd').onclick=()=>{const v=$('#bulk').value.split(/\r?\n/);bulkAdd(v,$('#bulkSvc').value);$('#bulk').value=''};
+  $('#nfFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const rows=parseCSV(await f.text()).filter(r=>r[0]&&r[0]!=='Title');bulkAdd(rows.map(r=>showName(r[0])),'netflix')}catch(err){toast('Couldn’t read that file')}e.target.value=''};
+ }
+ const all=watch();const used=[...new Set(all.map(w=>w.svc))];
+ if(wFilter!=='all'&&wFilter!=='todo'&&!used.includes(wFilter))wFilter='all';
+ $('#wFil').innerHTML=all.length?[['all',`All ${all.length}`],['todo','Not watched'],...used.map(k=>[k,(SVC[k]||SVC.other)[0]])].map(([k,l])=>`<button class="chip${wFilter===k?' on':''}" data-act="wf" data-v="${esc(k)}">${esc(l)}</button>`).join(''):'';
+ const list=all.filter(w=>wFilter==='all'||(wFilter==='todo'?!w.done:w.svc===wFilter));
+ $('#wList').innerHTML=list.length?list.map(w=>{const s=SVC[w.svc]||SVC.other;return `<li class="wi${w.done?' done':''}"><input type="checkbox" data-act="wDone" data-id="${esc(w.id)}" ${w.done?'checked':''} aria-label="Watched"><div class="wt"><b>${esc(w.title)}</b><span class="pill" style="background:${s[1]}">${esc(s[0])}</span></div><a class="mini" href="https://www.justwatch.com/us/search?q=${encodeURIComponent(w.title)}" target="_blank" rel="noopener">Find</a><button class="mini" data-act="wTally" data-id="${esc(w.id)}">Tally</button><button class="mini" data-act="wDel" data-id="${esc(w.id)}" aria-label="Remove ${esc(w.title)}">✕</button></li>`}).join(''):`<li class="mut" style="padding:20px 4px">${all.length?'Nothing here with this filter.':'No titles yet. Add a few above and they’ll show up on the wheel.'}</li>`;
+}
+
+/* ---------- stats ---------- */
+function statsView(){
+ setHead(null,'Stats & history');
+ const ms=movies(),days=ms.map(m=>m.days),total=ms.reduce((s,m)=>s+(m.count||0),0),d14=lastDays(14);
+ const max=Math.max(1,...ms.map(m=>m.count||0));
+ const per=d14.map(k=>ms.reduce((s,m)=>s+Math.max(0,(m.days||{})[k]||0),0)),pm=Math.max(1,...per);
+ const top=[...ms].sort((a,b)=>(b.count||0)-(a.count||0));
+ const log=ms.flatMap(m=>(m.recent||[]).map(r=>({...r,m}))).sort((a,b)=>b.t-a.t).slice(0,25);
+ V.innerHTML=`<div class="page"><h2>${top[0]&&top[0].count?esc(top[0].name)+' leads':'Stats & history'}</h2><p class="sub">${total?`${total} tallies across ${ms.length} movies.`:'Tap a counter and your numbers show up here.'}</p>
+ <div class="hero"><div><b>${total}</b><span>All tallies</span></div><div><b>${dur(ms.reduce((s,m)=>s+(m.count||0)*(m.mins||0),0))}</b><span>Time watched</span></div><div><b>${per.slice(7).reduce((a,b)=>a+b,0)}</b><span>Last 7 days</span></div><div><b>${streak(days)}</b><span>Day streak</span></div></div>
+ <div class="two"><div class="card"><h3>Most watched</h3><p class="mut" style="font-size:14px;margin:-6px 0 6px">${top.filter(m=>m.count&&m.mins).slice(0,3).map(m=>`${esc(m.name)}: ${dur(m.count*m.mins)}`).join(' · ')}</p>${top.map(m=>`<a class="br" href="#movie-${esc(m.id)}" style="text-decoration:none"><span>${esc(m.name)}</span><span class="tr"><i style="width:${(m.count||0)/max*100}%;background:${hex(m.bg,'#555')}"></i></span><b title="${esc(dur((m.count||0)*(m.mins||0)))} watched">${m.count||0}</b></a>`).join('')||'<p class="mut">No movies yet.</p>'}</div>
+ <div class="card"><h3>Last 14 days</h3><div class="cols">${per.map((v,i)=>{const dt=new Date(d14[i]+'T12:00');return `<div class="${v?'':'z'}" title="${v} on ${dt.toLocaleDateString()}">${v||''}<i style="height:${v/pm*100}%"></i>${'SMTWTFS'[dt.getDay()]}</div>`}).join('')}</div></div></div>
+ <div class="card" style="margin-top:14px"><h3>Recent activity</h3><ul class="log">${log.map(r=>`<li><span class="d" style="background:${hex(r.m.bg,'#555')};color:${hex(r.m.acc,'#fff')}">${r.set?'=':r.d>0?'+1':'−1'}</span><span>${esc(r.m.name)} ${r.set?'set to':'→'} <b>${r.v}</b></span><time>${esc(ago(r.t))}</time></li>`).join('')||'<li class="mut">Nothing yet.</li>'}</ul></div></div>`;
+}
+
+/* ---------- backup & options ---------- */
+/* homescreen: small stats snapshot for the Scriptable widget (hs-movies.js) */
+function widgetJSON(){const ms=movies(),t=dkey(),wk=lastDays(7),mo=lastDays(30);return JSON.stringify({app:'movie-tally-widget',v:1,at:Date.now(),total:ms.reduce((s,m)=>s+(m.count||0),0),mins:ms.reduce((s,m)=>s+(m.count||0)*(m.mins||0),0),streak:streak(ms.map(m=>m.days)),movies:ms.map(m=>({name:m.name,count:m.count||0,mins:m.mins||0,acc:m.acc||'',last:m.last||0,today:(m.days||{})[t]||0,week:sumDays(m.days,wk),month:sumDays(m.days,mo)}))})}
+function exportJSON(){return JSON.stringify({app:'movie-tally',v:1,exported:new Date().toISOString(),docs},null,1)}
+function importJSON(text){
+ let o;try{o=JSON.parse(text)}catch(e){toast('That isn’t a valid backup');return}
+ const src=o&&typeof o.docs==='object'?o.docs:null;if(!src){toast('That isn’t a Movie Tally backup');return}
+ const nd={};for(const [k,v] of Object.entries(src))if(/^(m_[A-Za-z0-9_-]{1,60}|w_[A-Za-z0-9_-]{1,60}|prefs)$/.test(k)&&v&&typeof v==='object'&&!Array.isArray(v))nd[k]=v;
+ confirmBox('Replace everything with this backup?',`It has ${Object.keys(nd).filter(k=>k[0]==='m').length} movies and ${Object.keys(nd).filter(k=>k[0]==='w').length} watchlist titles. Your current data will be replaced.`,'Replace',()=>{
+  Object.keys(docs).forEach(k=>{if(!nd[k])mut(k,()=>null,{u:false})});
+  Object.entries(nd).forEach(([k,v])=>mut(k,()=>clone(v),{u:false}));
+  undo=[];render();toast('Backup restored');
+ });
+}
+function backupView(fresh){
+ setHead(null,'Backup & options');
+ const p=P();
+ if(!fresh&&$('#impT')){document.querySelectorAll('[data-act=opt]').forEach(c=>c.checked=!!p[c.dataset.k]);return}
+ V.innerHTML=`<div class="page"><h2>Backup &amp; options</h2><p class="sub">Your tallies are saved to your Claude account when you’re signed in, so they follow you between phone and computer. A backup file is extra insurance.</p>
+ <div class="two"><div class="card opts"><h3>Options</h3>
+  <label class="tog"><input type="checkbox" data-act="opt" data-k="sound" ${p.sound?'checked':''}> Sound effects</label>
+  <label class="tog"><input type="checkbox" data-act="opt" data-k="vib" ${p.vib?'checked':''}> Vibrate on tap (phones that support it)</label>
+  <p class="lab">Shortcuts on a keyboard</p><p class="mut" style="font-size:14px">Space or Enter adds one · minus takes one away · ← → switch movies · Ctrl/Cmd+Z undoes</p>
+  <p class="lab">Tidy up</p><div class="row"><button class="btn sec" data-act="restore">Bring back starter movies</button><button class="btn danger" data-act="resetAll">Reset all tallies</button></div></div>
+ <div class="card"><h3>Home Screen widget</h3><p class="mut" style="font-size:14px;margin-top:0">Copies your stats, then tap the Movie Tally widget on your iPhone to update it.</p><div class="row" style="margin-top:0"><button class="btn" data-act="toWidget">Send to widget</button></div></div>
+ <div class="card"><h3>Backup</h3>
+  <div class="row" style="margin-top:0">${dl?'<button class="btn" data-act="download">Download backup</button>':''}<button class="btn sec" data-act="copy">Copy backup text</button></div>
+  <p class="lab">Restore</p><textarea id="impT" rows="4" placeholder="Paste backup text here"></textarea>
+  <div class="row"><button class="btn sec" data-act="importT">Restore from text</button><label class="btn sec" style="font-size:16px">Choose file<input type="file" id="impF" accept=".json,application/json" hidden></label></div></div></div></div>`;
+ $('#impF').onchange=async e=>{const f=e.target.files[0];if(f)importJSON(await f.text());e.target.value=''};
+}
+
+/* ---------- actions ---------- */
+const ACT={
+ menu:()=>document.body.classList.add('open'),
+ closeMenu:()=>document.body.classList.remove('open'),
+ addMovie:()=>{document.body.classList.remove('open');movieDlg(null)},
+ reorder:()=>{reorder=!reorder;renderNav(movies())},
+ mv:b=>moveMovie(b.dataset.id,+b.dataset.d),
+ plus:()=>add(1),minus:()=>add(-1),undo:()=>doUndo(),prev:()=>go(-1),next:()=>go(1),
+ editTally:()=>tallyDlg(),editMovie:()=>movieDlg(cur),
+ star:b=>{const v=+b.dataset.v,m=movie(cur);mut('m_'+cur,d=>({...d,rating:m.rating===v?0:v}),{u:false});render()},
+ spin:()=>spin(),
+ src:b=>{setP({src:b.dataset.v});render()},
+ svc:b=>{setP({svc:b.dataset.v});render()},
+ pw:b=>{setP({weight:b.checked});render()},
+ ps:b=>{setP({skip:b.checked});render()},
+ excl:b=>{const e=new Set(P().excl||[]);e.has(b.dataset.k)?e.delete(b.dataset.k):e.add(b.dataset.k);setP({excl:[...e].slice(-400)});render()},
+ wf:b=>{wFilter=b.dataset.v;render()},
+ wDone:b=>{mut('w_'+b.dataset.id,d=>({...d,done:b.checked}));render()},
+ wDel:b=>{const w=docs['w_'+b.dataset.id];mut('w_'+b.dataset.id,()=>null);render();toast(`Removed ${w?w.title:'title'}`,true)},
+ wTally:b=>promote(b.dataset.id),
+ opt:b=>setP({[b.dataset.k]:b.checked}),
+ restore:()=>{let n=0;Object.keys(BUILT).forEach(id=>{if(docs['m_'+id]&&docs['m_'+id].deleted){mut('m_'+id,d=>{delete d.deleted;return d});n++}});render();toast(n?`Restored ${n} movie${n>1?'s':''}`:'All starter movies are already here',!!n)},
+ resetAll:()=>confirmBox('Reset every tally to 0?','Counts, daily history and recent activity are cleared for all movies. Your movies, themes and watchlist stay.','Reset all',()=>{movies().forEach(m=>mut('m_'+m.id,d=>({...d,count:0,days:{},recent:[],last:0}),{u:false}));undo=[];render();toast('All tallies reset')}),
+ toWidget:async()=>{const t=widgetJSON();try{await navigator.clipboard.writeText(t);toast('Copied. Now tap the Movie Tally widget.')}catch(e){const a=$('#impT');a.value=t;a.select();toast('Select all and copy the text below, then tap the widget')}},
+ copy:async()=>{const t=exportJSON();try{await navigator.clipboard.writeText(t);toast('Backup copied')}catch(e){const a=$('#impT');a.value=t;a.select();toast('Select all and copy the text below')}},
+ download:async()=>{try{await dl.save({filename:`movie-tally-backup-${dkey()}.json`,data:exportJSON()});toast('Backup saved')}catch(e){if(e&&e.code!=='declined')toast('Couldn’t save the file here. Use Copy instead.')}},
+ importT:()=>importJSON($('#impT').value)
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){if(b.tagName==='A')e.preventDefault();f(b,e)}});
+document.addEventListener('keydown',e=>{
+ if(dlg.open)return;const tg=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();doUndo();return}
+ if(e.key==='Escape'){document.body.classList.remove('open');return}
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(view==='wheel'){if(e.key===' '&&tg!=='BUTTON'){e.preventDefault();spin()}return}
+ if(view!=='movie')return;
+ if((e.key===' '||e.key==='Enter'||e.key==='+'||e.key==='=')&&tg!=='BUTTON'&&tg!=='A'){e.preventDefault();add(1)}
+ else if(e.key==='-'||e.key==='_')add(-1);
+ else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);
+});
+setInterval(()=>{if(view==='movie'&&!dlg.open)render()},60000);
+route();
+}
+</script>
+</body>
+</html>
