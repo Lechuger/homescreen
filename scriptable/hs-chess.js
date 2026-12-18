@@ -16,7 +16,9 @@ const { T } = L;
 const LINKS = T.settings.links;
 
 // Board colours: graphite squares with a cold blue tint (Firstmove's blue board, at night).
-const BOARD = { light: '#2A2C33', dark: '#14161D', white: '#FAFAFA', black: '#00CFFF', last: '#FFB300' };
+const BOARD = L.MODE === 'holiday'
+  ? { light: '#2B2925', dark: '#0F1A14', white: '#FFF8EE', black: '#E5383B', last: '#F2C14E' } // pine + holly
+  : { light: '#2A2C33', dark: '#14161D', white: '#FAFAFA', black: '#00CFFF', last: '#FFB300' };
 // Solid glyphs for both sides; \uFE0E stops iOS from drawing emoji.
 const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 

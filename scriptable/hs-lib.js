@@ -18,6 +18,27 @@ if (!fm.fileExists(ROOT)) fm.createDirectory(ROOT, true);
 
 function path(...parts) { return fm.joinPath(ROOT, parts.join('/')); }
 
+/* ---------- holiday mode: hs-data/mode.json { mode: 'holiday' | 'normal' } ---------- */
+// Fallback palette, in case an older hs-theme.js (kept by the installer) has none.
+const HOLIDAY_DEFAULT = {
+  color: { ink: '#FFF8EE', dim: '#8E877B', faint: '#3A3630', line: '#1E1C19', red: '#E5383B', cyan: '#CFEFFF',
+           gold: '#F2C14E', green: '#2A9D5C', purple: '#E5383B', orange: '#F2C14E' },
+  bullet: '✱', countdownTo: '12-25',
+};
+function readMode() {
+  try {
+    const p = path('mode.json');
+    if (!fm.fileExists(p)) return 'normal';
+    if (fm.isFileStoredIniCloud && fm.isFileStoredIniCloud(p) && !fm.isFileDownloaded(p)) return 'normal';
+    return JSON.parse(fm.readString(p)).mode === 'holiday' ? 'holiday' : 'normal';
+  } catch (e) { return 'normal'; }
+}
+const MODE = readMode();
+const HOLIDAY = T.holiday || HOLIDAY_DEFAULT;
+const BULLET = MODE === 'holiday' ? HOLIDAY.bullet : '■';
+// Apply the palette in place, so T.color is right everywhere it's read.
+if (MODE === 'holiday') T.color = { ...T.color, ...HOLIDAY.color };
+
 async function ensureLocal(p) {
   // iCloud may hold only a placeholder; pull the real file first.
   if (fm.fileExists(p) && fm.isFileStoredIniCloud && fm.isFileStoredIniCloud(p) && !fm.isFileDownloaded(p)) {
@@ -46,7 +67,8 @@ function newWidget(pad = 14) {
 
 // Add text with theme defaults. opts: { font, color, size, lines, scale, align }
 function text(parent, str, opts = {}) {
-  const t = parent.addText(String(str));
+  // Every HUD bullet goes through here, so holiday mode can swap it.
+  const t = parent.addText(String(str).replace(/^■/, BULLET));
   t.font = opts.font || T.font.mono(opts.size || T.size.body);
   t.textColor = C(opts.color || 'ink');
   if (opts.lines) t.lineLimit = opts.lines;
@@ -141,8 +163,17 @@ function errorWidget(label, err) {
   return w;
 }
 
+// Days until the holiday date (e.g. 12-25), or null once it has passed this year.
+function daysUntilHoliday() {
+  const [m, d] = HOLIDAY.countdownTo.split('-').map(Number);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const target = new Date(today.getFullYear(), m - 1, d);
+  const n = Math.round((target - today) / 86400000);
+  return n >= 0 ? n : null;
+}
+
 module.exports = {
-  T, C, fm, ROOT, path, ensureLocal, readJSON, writeJSON,
+  T, C, fm, ROOT, path, MODE, BULLET, HOLIDAY, daysUntilHoliday, ensureLocal, readJSON, writeJSON,
   newWidget, text, row, col, header, rule, runURL,
   pad2, dayKey, DOW, MON, hhmm, ago, present, ask, errorWidget,
 };

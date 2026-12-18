@@ -73,7 +73,7 @@ function compose(img, family, caption, index) {
 
   ctx.setFont(T.font.mono(9 * K));
   ctx.setTextColor(L.C('cyan'));
-  ctx.drawText('■', new Point(inset, H - capH + 5 * K));
+  ctx.drawText(L.BULLET, new Point(inset, H - capH + 5 * K));
   ctx.setTextColor(L.C('dim'));
   ctx.drawText(caption, new Point(inset + 12 * K, H - capH + 5 * K));
   ctx.setTextAlignedRight();

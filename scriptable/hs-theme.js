@@ -36,8 +36,32 @@ const font = {
 // Text sizes used across widgets, so everything lines up.
 const size = { hud: 9, body: 12, title: 15, big: 34, huge: 46 };
 
+/* ---------- holiday mode (toggled by hs-holiday.js) ----------
+   Same layout, still black. Only these colours and the bullet change.
+   Every widget's accent maps onto a small winter set: holly red,
+   pine green, candle gold, frost, warm candle-white. */
+const holiday = {
+  color: {
+    ink:    '#FFF8EE', // warm candle-white
+    dim:    '#8E877B',
+    faint:  '#3A3630',
+    line:   '#1E1C19',
+    red:    '#E5383B', // holly
+    cyan:   '#CFEFFF', // frost (links, times)
+    gold:   '#F2C14E', // candle gold
+    green:  '#2A9D5C', // pine
+    purple: '#E5383B', // D&D goes holly red
+    orange: '#F2C14E', // streaks go gold
+  },
+  bullet: '✱', // replaces ■ in every HUD header
+  countdownTo: '12-25', // calendar header counts down to this date (MM-DD)
+};
+
 /* ---------- personal settings ---------- */
 const settings = {
+  // The install site; hs-holiday.js downloads the wallpapers from here.
+  siteBase: 'https://lechuger.github.io/homescreen',
+
   // Weather: used when Location is off or fails.
   weatherFallback: { name: 'FRESNO', lat: 36.7378, lon: -119.7871 },
   units: { temp: 'fahrenheit', wind: 'mph' },
@@ -66,4 +90,4 @@ const settings = {
   repos: ['Lechuger/revisionists', 'Lechuger/revisionists-dm'],
 };
 
-module.exports = { color, stripe, font, size, settings };
+module.exports = { color, stripe, font, size, settings, holiday };

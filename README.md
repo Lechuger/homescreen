@@ -17,7 +17,7 @@ Install site: **https://lechuger.github.io/homescreen/** (open it in Safari on t
 | `apps.json` | Every app: code, folder, how it opens. Edit this, then run the build. |
 | `tools/build.py` | Makes the icons, the icon profile and the scheme test page. |
 | `scriptable/hs-theme.js` | **One file for every colour, font and setting.** |
-| `scriptable/hs-*.js` | Widgets: calendar, weather, photos, movies, chess, counter, revisionists |
+| `scriptable/hs-*.js` | Widgets: calendar, weather, photos, movies, chess, counter, revisionists, holiday toggle |
 | `scriptable/hs-install.js` | Paste once in Scriptable; installs and updates the rest. |
 | `shortcuts/README.md` | Recipes for the shortcuts that drive logging, app launching and photo sync. |
 | `movie-tally/Movie_Tally.html` | Movie Tally with a new **Send to widget** button. |
@@ -53,7 +53,7 @@ PAGE 1 — HOME                PAGE 2 — LOGS               PAGE 3 — ARCADE &
 │  (small)  │  (small)  │   ├───────────┬───────────┤   ├─────┼─────┼─────┼─────┤
 ├─────┬─────┼─────┬─────┤   │ hs-chess  │ hs-photos │   │steam│ ps  │tally│     │
 │money│media│socl │tools│   │  (small)  │ (album 2) │   └─────┴─────┴─────┴─────┘
-│schl │cam  │crono│     │   └───────────┴───────────┘
+│schl │cam  │crono│holi │   └───────────┴───────────┘
 └─────┴─────┴─────┴─────┘
  DOCK: call (folder) · Messages · web
 ```
@@ -67,6 +67,17 @@ PAGE 1 — HOME                PAGE 2 — LOGS               PAGE 3 — ARCADE &
 | schl | Canvas (real app, keeps its badge), zoom |
 | cam | camera, photos, huji, capcut |
 | call (dock) | Phone, FaceTime, Contacts (real apps) |
+
+## Holiday mode
+
+One tap switches to a minimal holiday version, and another tap switches back.
+- **Widgets:** the same layout, still black. Accents become holly red, pine green, candle gold and frost. `■` bullets become `✱`. The calendar counts down to 12/25.
+- **Chess board:** pine squares with holly-red pieces.
+- **Wallpaper:** black with faint snow and a thin red/white stripe behind the dock (`docs/wallpaper-holiday.png`).
+- **Icons:** stay as they are. iOS can't swap profile icons with one tap, and black and white already suits the season.
+
+To set it up, build the `HS Holiday` shortcut (`shortcuts/README.md` §1b). Then tap the **holiday** snowflake icon, its Control Center button, or the `hs-holiday` widget.
+Colours live in `hs-theme.js` under `holiday`.
 
 ## Install, in order
 

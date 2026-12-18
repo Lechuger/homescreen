@@ -265,4 +265,17 @@ def g_runner(d):
         d.rrect(x, 62, x + w, 96, 0, fill=d.ink)
 
 
+# ---------- holiday ----------
+def g_snowflake(d):
+    for i in range(3):
+        t = math.radians(90 + i * 60)
+        c, s_ = math.cos(t), math.sin(t)
+        d.line((50 - 46 * c, 50 - 46 * s_), (50 + 46 * c, 50 + 46 * s_))
+        for sign in (1, -1):  # small V tips at both ends
+            ex, ey = 50 + sign * 30 * c, 50 + sign * 30 * s_
+            for side in (1, -1):
+                tt = t + side * math.radians(50)
+                d.line((ex, ey), (ex + sign * 13 * math.cos(tt), ey + sign * 13 * math.sin(tt)), w=7)
+
+
 GLYPHS = {k[2:]: v for k, v in globals().items() if k.startswith("g_")}

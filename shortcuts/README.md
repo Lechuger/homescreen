@@ -15,6 +15,29 @@ Logs without opening any app.
 
 Optional: put `HS Log Hit` on the Action button too (Settings → Action Button → Shortcut).
 
+## 1b. `HS Holiday` (the holiday button)
+
+One tap switches widgets **and** wallpaper to the holiday theme. Tap again to switch back.
+
+1. **Scriptable → Run Script**: Script `hs-holiday`, Parameter `toggle`, **Run In App OFF**.
+2. **If** (Shortcut Result) **is** `holiday`:
+   - **Get File** → Ask Where to Save OFF → path `Scriptable/hs-data/wallpaper-holiday.png`
+3. **Otherwise**:
+   - **Get File** → path `Scriptable/hs-data/wallpaper.png`
+4. **End If** → **Set Wallpaper Photo** (input: If Result) → Lock Screen and Home Screen → tap the arrow and turn **Show Preview OFF**.
+5. Name it `HS Holiday`.
+
+Where the button lives (pick any, they all run the same shortcut):
+- the **holiday** icon (snowflake) from the icon profile, on page 1 next to cronometer
+- Control Center → Add a Control → Shortcut → `HS Holiday`
+- the `hs-holiday` small widget (shows ON/OFF; changes widgets only, not the wallpaper)
+
+Notes:
+- The first run downloads both wallpapers into `hs-data/`, so it needs signal once.
+- **Set Wallpaper Photo** needs a wallpaper set up from a photo already. If it fails,
+  set the black wallpaper once by hand (Settings → Wallpaper → Add New → Photos).
+- Widgets switch on their next refresh, usually within a few minutes. Apple decides when.
+
 ## 2. `HS Open <App>` (one per app with no URL scheme)
 
 The icon profile opens these apps through a shortcut. The list is in

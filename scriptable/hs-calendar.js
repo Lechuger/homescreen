@@ -54,6 +54,8 @@ async function buildWidget(family) {
   if (!pinned) f.url = L.runURL(Script.name(), { cycle: 'filter' });
   L.text(f, filter.toUpperCase(), { size: T.size.hud, color: 'ink', lines: 1 });
   h.addSpacer();
+  const xmas = L.MODE === 'holiday' ? L.daysUntilHoliday() : null;
+  if (xmas !== null) L.text(h, xmas === 0 ? 'TODAY ' + L.BULLET : `T-${xmas}D  `, { size: T.size.hud, color: 'red' });
   if (family !== 'small') {
     const s = h.addStack();
     s.url = L.runURL(Script.name(), { cycle: 'sort' });

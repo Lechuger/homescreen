@@ -13,7 +13,7 @@ const BRANCH = 'main';
 const FILES = [
   'hs-theme', 'hs-lib', 'hs-chesscore',
   'hs-calendar', 'hs-weather', 'hs-photos', 'hs-movies',
-  'hs-chess', 'hs-counter', 'hs-revisionists', 'hs-install',
+  'hs-chess', 'hs-counter', 'hs-revisionists', 'hs-holiday', 'hs-install',
 ];
 // Keep your own edits to the theme: it is only written the first time.
 const KEEP_IF_PRESENT = ['hs-theme'];
