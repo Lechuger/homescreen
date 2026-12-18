@@ -23,6 +23,8 @@ Install site: **https://lechuger.github.io/homescreen/** (open it in Safari on t
 | `movie-tally/Movie_Tally.html` | Movie Tally with a new **Send to widget** button. |
 | `docs/` | The install site (GitHub Pages): profile, icons, test page, `run/` (Paradox Run) |
 
+![All Home Screen icons](docs/icon-preview.png)
+
 ## Token sheet
 
 | Token | Hex | Job |
