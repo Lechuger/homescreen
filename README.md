@@ -6,7 +6,7 @@
 
 A black-and-text iPhone Home Screen with colours sampled from the
 *Revisionists* explainer video. It has three pages, custom icons,
-Scriptable widgets and a dino game that works offline.
+Scriptable widgets and an original arcade game (Paradox Run) that works offline.
 
 Install site: **https://lechuger.github.io/homescreen/** (open it in Safari on the phone).
 
@@ -21,7 +21,7 @@ Install site: **https://lechuger.github.io/homescreen/** (open it in Safari on t
 | `scriptable/hs-install.js` | Paste once in Scriptable; installs and updates the rest. |
 | `shortcuts/README.md` | Recipes for the shortcuts that drive logging, app launching and photo sync. |
 | `movie-tally/Movie_Tally.html` | Movie Tally with a new **Send to widget** button. |
-| `docs/` | The install site (GitHub Pages): profile, icons, test page, `dino/` |
+| `docs/` | The install site (GitHub Pages): profile, icons, test page, `run/` (Paradox Run) |
 
 ## Token sheet
 
@@ -47,7 +47,7 @@ PAGE 1 — HOME                PAGE 2 — LOGS               PAGE 3 — ARCADE &
 ┌───────────────────────┐   ┌───────────────────────┐   ┌───────────────────────┐
 │ hs-calendar  (medium) │   │ hs-counter  (medium)  │   │ hs-revisionists (med) │
 ├───────────┬───────────┤   ├───────────────────────┤   ├─────┬─────┬─────┬─────┤
-│hs-weather │ hs-photos │   │ hs-movies   (medium)  │   │dino │ rev │ dm  │chess│
+│hs-weather │ hs-photos │   │ hs-movies   (medium)  │   │run  │ rev │ dm  │chess│
 │  (small)  │  (small)  │   ├───────────┬───────────┤   ├─────┼─────┼─────┼─────┤
 ├─────┬─────┼─────┬─────┤   │ hs-chess  │ hs-photos │   │steam│ ps  │tally│     │
 │money│media│socl │tools│   │  (small)  │ (album 2) │   └─────┴─────┴─────┴─────┘
@@ -82,7 +82,7 @@ PAGE 1 — HOME                PAGE 2 — LOGS               PAGE 3 — ARCADE &
    - `hs-revisionists` medium (Parameter: next session date like `2026-12-20`, optional)
 10. **Photos.** Run `hs-photos` in Scriptable → Add photos to an album. Or run `HS Add Album`.
 11. **Movie Tally.** Replace your Movie Tally with `movie-tally/Movie_Tally.html` (upload it to Claude in place of the old one). Then Menu → Backup & options → **Send to widget**, and tap the widget.
-12. **Arcade.** Open the dino icon once while online. After that it works with no signal.
+12. **Arcade.** Open the run icon once while online. After that Paradox Run works with no signal.
 
 ## iOS limits and the workaround for each
 
@@ -105,8 +105,7 @@ PAGE 1 — HOME                PAGE 2 — LOGS               PAGE 3 — ARCADE &
 
 ## Credits
 
-- Dino game: Chromium's offline T-Rex runner (BSD license), as extracted by
-  [wayou/t-rex-runner](https://github.com/wayou/t-rex-runner). See `docs/dino/LICENSE`.
+- Paradox Run: an original one-button runner written for this repo (`docs/run/index.html`).
 - Chess rules and notation: `hs-chesscore.js` is Firstmove's own `core.js`.
 - Daily puzzle: [Lichess](https://lichess.org) open API. Weather: [Open-Meteo](https://open-meteo.com).
 - Fonts used for icons: Inter Tight and JetBrains Mono (SIL Open Font License).

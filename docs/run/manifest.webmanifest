@@ -1,6 +1,6 @@
 {
-  "name": "DINO // ARCADE",
-  "short_name": "dino",
+  "name": "PARADOX RUN // ARCADE",
+  "short_name": "run",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

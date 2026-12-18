@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="run">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>PARADOX RUN // ARCADE</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+  canvas{display:block;width:100vw;height:100dvh}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+/* ==========================================================================
+   PARADOX RUN  //  an original one-button runner for the homescreen arcade.
+   A time courier sprints through Halden Bay, 2003. Jump the E-Corp
+   barcodes. Don't jump into the drones. Every 500 beats = one paradox.
+   Tap / click / Space / ↑ to jump. Hold for a higher jump.
+   Colours: same tokens as hs-theme.js.
+   ========================================================================== */
+(() => {
+const C = { bg:'#000000', ink:'#FAFAFA', dim:'#8A8A8E', line:'#1C1C1E', red:'#FF4248', cyan:'#00CFFF',
+            gold:'#FFB300', green:'#14AE5D', purple:'#AB64FB', orange:'#FF7100' };
+const STRIPE = [C.red, C.cyan, C.purple, C.gold, C.green, C.orange];
+const MONO = 'ui-monospace,"SF Mono",Menlo,monospace';
+const DISP = '-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif';
+
+// ---- tuning (world units; the play band is 300 units tall) ----
+const T = { gravity: 2600, jumpV: 900, cut: 0.45, startSpeed: 380, maxSpeed: 820, accel: 9,
+            minGap: 260, maxGap: 620, droneFrom: 900 };
+
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, unit = 1, groundY = 0, dpr = 1;
+function resize() {
+  dpr = Math.min(3, window.devicePixelRatio || 1);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  W = innerWidth; H = innerHeight;
+  unit = Math.min(W / 640, H / 300, 2.2);          // scale the world to the screen
+  groundY = H * 0.62;
+}
+addEventListener('resize', resize); resize();
+
+// ---- state ----
+const best0 = +(localStorage.getItem('hs.run.best') || 0);
+let S;
+function reset() {
+  S = { mode: S ? 'play' : 'title', t: 0, dist: 0, speed: T.startSpeed, best: S ? S.best : best0,
+        y: 0, vy: 0, onGround: true, holding: false, obs: [], next: 600, flash: 0, paradox: 0,
+        streaks: Array.from({ length: 14 }, () => ({ x: Math.random() * 900, y: Math.random() * 260, l: 20 + Math.random() * 60 })) };
+}
+reset();
+
+// ---- sound: tiny square-wave beeps (muted until the first tap, per iOS rules) ----
+let ac = null;
+function beep(f, d = 0.06, v = 0.04) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'square'; o.frequency.value = f; g.gain.value = v;
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+  } catch (e) {}
+}
+
+// ---- input ----
+function press() {
+  if (S.mode === 'title' || S.mode === 'dead') { if (S.mode === 'dead' && S.t < 0.5) return; reset(); S.mode = 'play'; }
+  S.holding = true;
+  if (S.onGround) { S.vy = T.jumpV; S.onGround = false; beep(660); }
+}
+function release() { S.holding = false; if (S.vy > 0) S.vy *= T.cut; }
+addEventListener('pointerdown', e => { e.preventDefault(); press(); });
+addEventListener('pointerup', release);
+addEventListener('keydown', e => { if ([' ', 'ArrowUp', 'Enter'].includes(e.key)) { e.preventDefault(); if (!e.repeat) press(); } });
+addEventListener('keyup', e => { if ([' ', 'ArrowUp', 'Enter'].includes(e.key)) release(); });
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+
+// ---- obstacles ----
+// Barcode: a cluster of bars. Drone: hovers at head height; jumping into it ends the run.
+function spawn() {
+  const x = W / unit + 40;
+  if (S.dist > T.droneFrom && Math.random() < 0.28) {
+    const high = Math.random() < 0.5;
+    S.obs.push({ kind: 'drone', x, w: 30, h: 16, y: high ? 92 : 58, bob: Math.random() * 6 });
+  } else {
+    const n = 4 + (Math.random() * 6 | 0), bars = [];
+    let bx = 0;
+    for (let i = 0; i < n; i++) { const bw = 2 + (Math.random() * 4 | 0); bars.push([bx, bw]); bx += bw + 2 + (Math.random() * 3 | 0); }
+    const h = 26 + Math.random() * 26 + Math.min(16, S.dist / 400);
+    S.obs.push({ kind: 'code', x, w: bx, h, y: 0, bars, gold: Math.random() < 0.15 });
+  }
+  const gap = T.minGap + Math.random() * (T.maxGap - T.minGap);
+  S.next = gap * (S.speed / T.startSpeed) * 0.85;
+}
+
+// The courier: 18 x 30 units, two running frames, drawn from blocks.
+const RUNNER = { w: 18, h: 30 };
+function hit(o) {
+  const rx = 60 + 3, ry = S.y + 2, rw = RUNNER.w - 6, rh = RUNNER.h - 4;
+  const oy = o.y + (o.kind === 'drone' ? Math.sin(S.t * 6 + o.bob) * 3 : 0);
+  return rx < o.x + o.w - 2 && rx + rw > o.x + 2 && ry < oy + o.h - 2 && ry + rh > oy + 2;
+}
+
+// ---- loop ----
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  S.t += dt;
+  if (S.mode === 'play') update(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+function update(dt) {
+  S.speed = Math.min(T.maxSpeed, S.speed + T.accel * dt);
+  const dx = S.speed * dt;
+  S.dist += dx;
+  // physics
+  if (!S.onGround) {
+    S.vy -= T.gravity * dt * (S.holding && S.vy > 0 ? 0.62 : 1);
+    S.y += S.vy * dt;
+    if (S.y <= 0) { S.y = 0; S.vy = 0; S.onGround = true; }
+  }
+  // obstacles
+  S.next -= dx;
+  if (S.next <= 0) spawn();
+  for (const o of S.obs) o.x -= dx;
+  S.obs = S.obs.filter(o => o.x + o.w > -40);
+  for (const o of S.obs) if (hit(o)) return die();
+  for (const s of S.streaks) { s.x -= dx * 0.35; if (s.x + s.l < 0) { s.x = W / unit + Math.random() * 200; s.y = Math.random() * 260; } }
+  // milestones
+  const score = Math.floor(S.dist / 10);
+  if (Math.floor(score / 500) > S.paradox) { S.paradox = Math.floor(score / 500); S.flash = 1.2; beep(880, 0.08); setTimeout(() => beep(1320, 0.08), 90); }
+  S.flash = Math.max(0, S.flash - dt);
+}
+
+function die() {
+  S.mode = 'dead'; S.t = 0; beep(140, 0.25, 0.06);
+  const score = Math.floor(S.dist / 10);
+  if (score > S.best) { S.best = score; try { localStorage.setItem('hs.run.best', score); } catch (e) {} }
+  if (navigator.vibrate) navigator.vibrate(40);
+}
+
+// ---- drawing ----
+const pad = n => String(n).padStart(5, '0');
+function text(s, x, y, size, color, font = MONO, weight = 700, align = 'left') {
+  ctx.font = `${weight} ${size}px ${font}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(s, x, y);
+}
+function wx(x) { return x * unit; }                    // world -> screen x
+function wy(y) { return groundY - y * unit; }          // world height -> screen y
+
+function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  const top = navigator.standalone ? 64 : 34;   // clear the status bar when opened from the Home Screen
+  const score = Math.floor(S.dist / 10);
+
+  // HUD
+  ctx.fillStyle = C.purple; ctx.fillRect(20, top - 10, 9, 9);
+  text('ARCADE // 01 · PARADOX RUN', 36, top - 1, 11, C.dim);
+  text(`BEST ${pad(S.best)}`, W - 20, top - 1, 11, C.dim, MONO, 700, 'right');
+  text(`BEAT ${pad(score)}`, W - 20, top + 20, 15, C.gold, MONO, 700, 'right');
+
+  // speed streaks (the video's motion lines)
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+  for (const s of S.streaks) { ctx.beginPath(); ctx.moveTo(wx(s.x), wy(40 + s.y)); ctx.lineTo(wx(s.x + s.l), wy(40 + s.y)); ctx.stroke(); }
+
+  // ground: hairline, flashes the six-colour stripe on a paradox
+  if (S.flash > 0) {
+    const seg = W / 6;
+    STRIPE.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(i * seg + 2, groundY, seg - 4, 3); });
+  } else { ctx.fillStyle = C.ink; ctx.fillRect(0, groundY, W, 1.5); }
+  // ground ticks scroll with distance
+  ctx.fillStyle = C.dim;
+  for (let i = 0; i < W / unit / 40 + 2; i++) {
+    const x = (i * 40 - (S.dist % 40));
+    ctx.fillRect(wx(x), groundY + 6 * unit, 1.5 * unit, 1.5 * unit);
+  }
+
+  // obstacles
+  for (const o of S.obs) {
+    if (o.kind === 'code') {
+      ctx.fillStyle = o.gold ? C.gold : C.ink;
+      for (const [bx, bw] of o.bars) ctx.fillRect(wx(o.x + bx), wy(o.h), bw * unit, o.h * unit);
+    } else {
+      const y = o.y + Math.sin(S.t * 6 + o.bob) * 3;
+      ctx.strokeStyle = C.cyan; ctx.lineWidth = 2 * unit;
+      ctx.strokeRect(wx(o.x), wy(y + o.h), o.w * unit, o.h * unit);
+      ctx.fillStyle = (S.t * 4 | 0) % 2 ? C.red : C.bg;                 // blinking eye
+      ctx.fillRect(wx(o.x + o.w / 2 - 3), wy(y + o.h / 2 + 3), 6 * unit, 6 * unit);
+      ctx.fillStyle = C.cyan;                                            // rotors
+      ctx.fillRect(wx(o.x - 4), wy(y + o.h + 4), 12 * unit, 2 * unit);
+      ctx.fillRect(wx(o.x + o.w - 8), wy(y + o.h + 4), 12 * unit, 2 * unit);
+    }
+  }
+
+  // the courier: block figure with a cyan time-orb pack
+  const x = 60, y = S.y, step = S.mode === 'play' && S.onGround ? ((S.dist / 18) | 0) % 2 : 0;
+  ctx.fillStyle = C.ink;
+  ctx.fillRect(wx(x + 6), wy(y + 30), 8 * unit, 8 * unit);                  // head
+  ctx.fillRect(wx(x + 4), wy(y + 21), 10 * unit, 11 * unit);                // body
+  ctx.fillStyle = C.cyan; ctx.fillRect(wx(x), wy(y + 20), 4 * unit, 6 * unit); // orb pack
+  ctx.fillStyle = C.ink;
+  if (!S.onGround) {                                                         // tucked legs
+    ctx.fillRect(wx(x + 4), wy(y + 10), 5 * unit, 6 * unit);
+    ctx.fillRect(wx(x + 10), wy(y + 12), 5 * unit, 5 * unit);
+  } else if (step) {
+    ctx.fillRect(wx(x + 3), wy(y + 10), 4 * unit, 10 * unit);
+    ctx.fillRect(wx(x + 12), wy(y + 6), 4 * unit, 6 * unit);
+  } else {
+    ctx.fillRect(wx(x + 5), wy(y + 6), 4 * unit, 6 * unit);
+    ctx.fillRect(wx(x + 11), wy(y + 10), 4 * unit, 10 * unit);
+  }
+  ctx.fillStyle = C.bg; ctx.fillRect(wx(x + 11), wy(y + 28), 2 * unit, 2 * unit);  // eye
+
+  // overlays
+  const big = Math.min(64, W / 9, (groundY - top) / 3.2), mid = top + 26 + big * 1.9;  // keep clear of the HUD and the ground
+  if (S.mode === 'title') {
+    text('PARADOX', 20, mid - big * 0.9, big, C.ink, DISP, 900);
+    text('RUN.', 20, mid, big, C.ink, DISP, 900);
+    text('JUMP THE BARCODES. DODGE THE DRONES.', 20, H - 62, 11, C.dim);
+    text('TAP TO JUMP', 20, H - 40, 12, C.cyan);
+  } else if (S.mode === 'dead') {
+    text('TIMELINE', 20, mid - big * 0.9, big, C.red, DISP, 900);
+    text('COLLAPSED.', 20, mid, big, C.ink, DISP, 900);
+    text(score >= S.best && score > 0 ? 'NEW BEST.' : `BEST ${pad(S.best)}`, 20, H - 62, 11, score >= S.best ? C.green : C.dim);
+    if (S.t > 0.5) text('TAP TO REWIND', 20, H - 40, 12, C.cyan);
+  } else if (S.flash > 0) {
+    text(`PARADOX +1  //  ${S.paradox}`, 20, mid, 14, STRIPE[S.paradox % 6]);
+  }
+}
+requestAnimationFrame(frame);
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+})();
+</script>
+</body>
+</html>
