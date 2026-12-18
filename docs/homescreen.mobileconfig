@@ -1095,7 +1095,7 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open%20Chase</string>
+			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Chase</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
@@ -4156,7 +4156,7 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open%20Bumble</string>
+			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Bumble</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
@@ -4433,7 +4433,7 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open%20HelloTalk</string>
+			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=HelloTalk</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
@@ -5744,7 +5744,7 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open%20Measure</string>
+			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Measure</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
@@ -6092,7 +6092,7 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open%20Magnifier</string>
+			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Magnifier</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
@@ -7029,7 +7029,7 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open%20Passwords</string>
+			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Passwords</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
@@ -7566,7 +7566,7 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open%20Translate</string>
+			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Translate</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
@@ -9023,7 +9023,7 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open%20Camera</string>
+			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Camera</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
@@ -9833,7 +9833,7 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open%20Huji</string>
+			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Huji</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
@@ -10860,7 +10860,7 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open%20Cronometer</string>
+			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Cronometer</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
@@ -13824,7 +13824,7 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open%20Steam</string>
+			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Steam</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
@@ -14232,7 +14232,7 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open%20PlayStation</string>
+			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=PlayStation</string>
 		</dict>
 	</array>
 	<key>PayloadDescription</key>

@@ -38,20 +38,23 @@ Notes:
   set the black wallpaper once by hand (Settings → Wallpaper → Add New → Photos).
 - Widgets switch on their next refresh, usually within a few minutes. Apple decides when.
 
-## 2. `HS Open <App>` (one per app with no URL scheme)
+## 2. `HS Open` (one shortcut opens all 12 apps without a URL scheme)
 
-The icon profile opens these apps through a shortcut. The list is in
-`docs/shortcuts.txt`. Right now:
+Apple doesn't let scripts create shortcuts, so this is the one you build by hand.
+It opens Chase, Bumble, HelloTalk, Measure, Magnifier, Passwords, Translate,
+Camera, Huji, Cronometer, Steam and PlayStation. The icon passes in the app's name.
 
-```
-HS Open Chase       HS Open Bumble      HS Open HelloTalk
-HS Open Measure     HS Open Magnifier   HS Open Passwords
-HS Open Translate   HS Open Camera      HS Open Huji
-HS Open Cronometer  HS Open Steam       HS Open PlayStation
-```
+1. Shortcuts → **+** → Add Action → **Open App**.
+2. Long-press the blue **App** word → pick **Shortcut Input**.
+   (If long-press shows nothing: tap **App**, then **Select Variable** → Shortcut Input.)
+3. Rename the shortcut to exactly `HS Open` → Done.
 
-Each one is a single action: **Open App → <app>**. Shortcuts shows a small
-banner when one runs. That is the price for apps without a URL scheme.
+Test it: open the install site's test page and tap **run** on the Chase row.
+If one app won't open, its Home Screen name differs from what the icon sends.
+Add `"app_name": "<exact name>"` to that app in `apps.json`, rebuild, and reinstall the profile.
+The full list is in `docs/shortcuts.txt`.
+
+You'll see a small Shortcuts banner when one of these icons opens its app. That's normal.
 
 ## 3. `HS Add Album` (bulk photos for the photo widget)
 

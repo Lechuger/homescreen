@@ -5,7 +5,7 @@ build.py  //  apps.json  ->  icons + install profile + test page.
 Outputs (all in docs/, which GitHub Pages serves):
   docs/icons/<code>.png          512px black-and-text icons
   docs/homescreen.mobileconfig   one profile with every Home Screen icon
-  docs/shortcuts.txt             names of the 'HS Open ...' shortcuts to make
+  docs/shortcuts.txt             app names the single "HS Open" shortcut is asked to open
   docs/test.html                 tap-to-test list for every URL scheme
   docs/run/icon-*.png            Paradox Run web app icons
 
@@ -68,10 +68,19 @@ def make_icon(code, accent, idx, out, glyph=None):
     return out
 
 
-def clip_url(app, base, prefix):
+OPENER = "HS Open"  # ONE shortcut: Open App <Shortcut Input>
+
+
+def app_name(app):
+    """The app's name exactly as iOS shows it (override with "app_name" in apps.json)."""
+    return app.get("app_name", app["name"])
+
+
+def clip_url(app, base, prefix=None):
     mode = app.get("mode")
     if mode == "shortcut":
-        return "shortcuts://run-shortcut?name=" + quote(prefix + app["name"])
+        # Every shortcut-mode icon runs the same shortcut and passes the app name as text.
+        return f"shortcuts://run-shortcut?name={quote(OPENER)}&input=text&text={quote(app_name(app))}"
     return app["url"].replace("{base}", base)
 
 
@@ -92,7 +101,7 @@ def main():
             continue
         url = clip_url(app, base, prefix)
         if app.get("mode") == "shortcut":
-            shortcuts.append(prefix + app["name"])
+            shortcuts.append(app_name(app))
         ident = f"{pid}.{app['code'].lower()}"
         payloads.append({
             "PayloadType": "com.apple.webClip.managed",
@@ -124,7 +133,10 @@ def main():
     with open(DOCS / "homescreen.mobileconfig", "wb") as fh:
         plistlib.dump(profile, fh)
 
-    (DOCS / "shortcuts.txt").write_text("\n".join(shortcuts) + "\n")
+    (DOCS / "shortcuts.txt").write_text(
+        f'Build ONE shortcut named "{OPENER}" with one action: Open App -> Shortcut Input.\n'
+        "These icons pass it the app names below (must match the Home Screen name):\n\n"
+        + "\n".join(shortcuts) + "\n")
 
     # Paradox Run web app icons.
     for px in (180, 192, 512):
@@ -148,7 +160,7 @@ def main():
     tpl = (ROOT / "tools" / "test.template.html").read_text()
     (DOCS / "test.html").write_text(tpl.replace("<!--ITEMS-->", "\n".join(items)))
 
-    print(f"icons: {len(rows)}  clips: {len(payloads)}  shortcuts to make: {len(shortcuts)}")
+    print(f"icons: {len(rows)}  clips: {len(payloads)}  apps opened via HS Open: {len(shortcuts)}")
 
 
 if __name__ == "__main__":

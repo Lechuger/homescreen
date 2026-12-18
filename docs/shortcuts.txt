@@ -1,12 +1,15 @@
-HS Open Chase
-HS Open Bumble
-HS Open HelloTalk
-HS Open Measure
-HS Open Magnifier
-HS Open Passwords
-HS Open Translate
-HS Open Camera
-HS Open Huji
-HS Open Cronometer
-HS Open Steam
-HS Open PlayStation
+Build ONE shortcut named "HS Open" with one action: Open App -> Shortcut Input.
+These icons pass it the app names below (must match the Home Screen name):
+
+Chase
+Bumble
+HelloTalk
+Measure
+Magnifier
+Passwords
+Translate
+Camera
+Huji
+Cronometer
+Steam
+PlayStation

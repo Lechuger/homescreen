@@ -84,7 +84,7 @@ Colours live in `hs-theme.js` under `holiday`.
 1. **Wallpaper.** On the install site tap **Black wallpaper**, save it to Photos. Settings → Wallpaper → Add New → set it on both screens.
 2. **Icon style.** Long-press the Home Screen → Edit → Customize → **Tinted**, slider to white. This turns the real apps you keep (Messages, Canvas, Phone) monochrome.
 3. **Scriptable.** Install it. On the install site tap **Copy installer**. In Scriptable: **+**, paste, name it `hs-install`, run ▶. Every `hs-*` script appears.
-4. **Shortcuts.** Build the ones in `shortcuts/README.md`: the two log buttons, the 12 `HS Open …` launchers, and `HS Add Album`.
+4. **Shortcuts.** Build the ones in `shortcuts/README.md`: `HS Open` (one shortcut opens 12 apps), the two log buttons, `HS Holiday` and `HS Add Album`.
 5. **Test schemes.** Open `test.html` on the install site. Tap **open** on each row. Note any that do nothing.
 6. **Icon profile.** Tap **Install icon profile** → Settings → Profile Downloaded → Install. 39 icons appear.
 7. **Hide the originals.** For each app that now has a black icon: long-press the colourful original → Remove App → **Remove from Home Screen** (not Delete). It stays in the App Library.
@@ -113,7 +113,7 @@ Colours live in `hs-theme.js` under `holiday`.
 
 - Colours, fonts, links, weather city: `scriptable/hs-theme.js` (and `COLOR` in `tools/build.py` for icons).
 - Add or move an app: edit `apps.json`, run `python3 tools/build.py`, push, reinstall the profile.
-- An app won't open from its icon: set its `"mode"` to `"shortcut"` and make `HS Open <name>`.
+- An app won't open from its icon: set its `"mode"` to `"shortcut"` (the `HS Open` shortcut handles it).
 - Update widgets: run `hs-install` again (it keeps your `hs-theme.js`).
 
 ## Credits
