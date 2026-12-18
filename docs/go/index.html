@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>OPEN</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;color:#8A8A8E;font:700 11px/1.6 ui-monospace,"SF Mono",Menlo,monospace;
+    letter-spacing:.06em;text-transform:uppercase;-webkit-user-select:none;user-select:none}
+  main{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 28px}
+  b{color:#00CFFF}
+  a{display:inline-block;margin-top:18px;border:1px solid #00CFFF;color:#00CFFF;padding:10px 14px;text-decoration:none;align-self:flex-start}
+</style>
+</head>
+<body>
+<main>
+  <div><b>■</b> HOMESCREEN // LAUNCH</div>
+  <div id="what">OPENING…</div>
+  <a id="go" href="#">TAP IF NOTHING HAPPENS</a>
+</main>
+<script>
+/* Launcher for Home Screen icons.
+   iOS opens profile icons in the default browser (Chrome here), and Chrome
+   can't open app links like spotify:// or shortcuts://. Icons point here as
+   full-screen web apps instead, which run outside Chrome; this page then
+   hands the app link to iOS. Target is everything after # (URL-encoded). */
+(function () {
+  var raw = location.hash.slice(1), target = '';
+  try { target = decodeURIComponent(raw); } catch (e) { target = raw; }
+  var ok = /^[a-z][a-z0-9+.-]*:/i.test(target) && !/^javascript:/i.test(target);
+  var name = (target.match(/[?&]text=([^&]+)/) || [])[1] || target.split(':')[0];
+  document.getElementById('what').textContent = ok ? 'OPENING ' + decodeURIComponent(name) + '…' : 'NO TARGET';
+  var a = document.getElementById('go');
+  if (!ok) { a.remove(); return; }
+  a.href = target;
+  function launch() { location.href = target; }
+  launch();
+  // Tapping the icon again only brings this web app back to the front, so relaunch then too.
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') launch(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) launch(); });
+})();
+</script>
+</body>
+</html>

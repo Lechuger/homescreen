@@ -99,6 +99,10 @@ Colours live in `hs-theme.js` under `holiday`.
 
 ## iOS limits and the workaround for each
 
+> **Why app icons go through `docs/go/`:** iOS opens profile icons in your *default browser*. When that's Chrome,
+> app links like `spotify://` or `shortcuts://` fail with "site can't be reached". So each app icon opens the
+> tiny launcher page as a full-screen web app, which runs outside Chrome, and the page hands the link to iOS.
+
 | Limit | Workaround here |
 |---|---|
 | No API to arrange the Home Screen | Layout map above; done by hand once |

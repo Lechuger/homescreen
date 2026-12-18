@@ -6,7 +6,7 @@
 	<array>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAgbElE
@@ -244,11 +244,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shoebox://</string>
+			<string>https://lechuger.github.io/homescreen/go/#shoebox%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAzUUlE
@@ -610,11 +610,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>squarecash://</string>
+			<string>https://lechuger.github.io/homescreen/go/#squarecash%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAmrElE
@@ -893,11 +893,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>com.amazon.mobile.shopping://</string>
+			<string>https://lechuger.github.io/homescreen/go/#com.amazon.mobile.shopping%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAaXklE
@@ -1095,11 +1095,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Chase</string>
+			<string>https://lechuger.github.io/homescreen/go/#shortcuts%3A%2F%2Frun-shortcut%3Fname%3DHS%2520Open%26input%3Dtext%26text%3DChase</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAwSklE
@@ -1441,11 +1441,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>plex://</string>
+			<string>https://lechuger.github.io/homescreen/go/#plex%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAApbUlE
@@ -1742,11 +1742,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>youtube://</string>
+			<string>https://lechuger.github.io/homescreen/go/#youtube%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAxbklE
@@ -2095,11 +2095,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>spotify://</string>
+			<string>https://lechuger.github.io/homescreen/go/#spotify%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAA2v0lE
@@ -2483,11 +2483,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>disneyplus://</string>
+			<string>https://lechuger.github.io/homescreen/go/#disneyplus%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAtU0lE
@@ -2809,11 +2809,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>audible://</string>
+			<string>https://lechuger.github.io/homescreen/go/#audible%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAiNUlE
@@ -3062,11 +3062,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>snssdk1233://</string>
+			<string>https://lechuger.github.io/homescreen/go/#snssdk1233%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAA0lElE
@@ -3436,11 +3436,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>discord://</string>
+			<string>https://lechuger.github.io/homescreen/go/#discord%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAuUUlE
@@ -3769,11 +3769,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>reddit://</string>
+			<string>https://lechuger.github.io/homescreen/go/#reddit%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAA2fUlE
@@ -4156,11 +4156,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Bumble</string>
+			<string>https://lechuger.github.io/homescreen/go/#shortcuts%3A%2F%2Frun-shortcut%3Fname%3DHS%2520Open%26input%3Dtext%26text%3DBumble</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAlz0lE
@@ -4433,11 +4433,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=HelloTalk</string>
+			<string>https://lechuger.github.io/homescreen/go/#shortcuts%3A%2F%2Frun-shortcut%3Fname%3DHS%2520Open%26input%3Dtext%26text%3DHelloTalk</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAtPklE
@@ -4759,11 +4759,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>letterboxd://</string>
+			<string>https://lechuger.github.io/homescreen/go/#letterboxd%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAms0lE
@@ -5042,11 +5042,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>voicememos://</string>
+			<string>https://lechuger.github.io/homescreen/go/#voicememos%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAABCUUlE
@@ -5506,11 +5506,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>clock-worldclock://</string>
+			<string>https://lechuger.github.io/homescreen/go/#clock-worldclock%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAfz0lE
@@ -5744,11 +5744,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Measure</string>
+			<string>https://lechuger.github.io/homescreen/go/#shortcuts%3A%2F%2Frun-shortcut%3Fname%3DHS%2520Open%26input%3Dtext%26text%3DMeasure</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAwnklE
@@ -6092,11 +6092,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Magnifier</string>
+			<string>https://lechuger.github.io/homescreen/go/#shortcuts%3A%2F%2Frun-shortcut%3Fname%3DHS%2520Open%26input%3Dtext%26text%3DMagnifier</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAA2x0lE
@@ -6481,11 +6481,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>calc://</string>
+			<string>https://lechuger.github.io/homescreen/go/#calc%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAk/ElE
@@ -6753,11 +6753,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://</string>
+			<string>https://lechuger.github.io/homescreen/go/#shortcuts%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAlqElE
@@ -7029,11 +7029,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Passwords</string>
+			<string>https://lechuger.github.io/homescreen/go/#shortcuts%3A%2F%2Frun-shortcut%3Fname%3DHS%2520Open%26input%3Dtext%26text%3DPasswords</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAABNXElE
@@ -7566,11 +7566,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Translate</string>
+			<string>https://lechuger.github.io/homescreen/go/#shortcuts%3A%2F%2Frun-shortcut%3Fname%3DHS%2520Open%26input%3Dtext%26text%3DTranslate</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAA5E0lE
@@ -7970,11 +7970,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>weather://</string>
+			<string>https://lechuger.github.io/homescreen/go/#weather%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAyzklE
@@ -8332,11 +8332,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>scriptable://</string>
+			<string>https://lechuger.github.io/homescreen/go/#scriptable%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAArsElE
@@ -8648,11 +8648,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>zoomus://</string>
+			<string>https://lechuger.github.io/homescreen/go/#zoomus%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAA0pklE
@@ -9023,11 +9023,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Camera</string>
+			<string>https://lechuger.github.io/homescreen/go/#shortcuts%3A%2F%2Frun-shortcut%3Fname%3DHS%2520Open%26input%3Dtext%26text%3DCamera</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAABOSklE
@@ -9566,11 +9566,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>photos-redirect://</string>
+			<string>https://lechuger.github.io/homescreen/go/#photos-redirect%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAkN0lE
@@ -9833,11 +9833,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Huji</string>
+			<string>https://lechuger.github.io/homescreen/go/#shortcuts%3A%2F%2Frun-shortcut%3Fname%3DHS%2520Open%26input%3Dtext%26text%3DHuji</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAA9PUlE
@@ -10264,11 +10264,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>capcut://</string>
+			<string>https://lechuger.github.io/homescreen/go/#capcut%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAABWbklE
@@ -10860,11 +10860,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Cronometer</string>
+			<string>https://lechuger.github.io/homescreen/go/#shortcuts%3A%2F%2Frun-shortcut%3Fname%3DHS%2520Open%26input%3Dtext%26text%3DCronometer</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAABKKElE
@@ -11376,11 +11376,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Holiday</string>
+			<string>https://lechuger.github.io/homescreen/go/#shortcuts%3A%2F%2Frun-shortcut%3Fname%3DHS%2520Holiday</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAiEUlE
@@ -11629,7 +11629,7 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>googlechrome://</string>
+			<string>https://lechuger.github.io/homescreen/go/#googlechrome%3A%2F%2F</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
@@ -13112,7 +13112,7 @@
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAok0lE
@@ -13403,11 +13403,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>scriptable:///run/hs-movies</string>
+			<string>https://lechuger.github.io/homescreen/go/#scriptable%3A%2F%2F%2Frun%2Fhs-movies</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAA7uklE
@@ -13824,11 +13824,11 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=Steam</string>
+			<string>https://lechuger.github.io/homescreen/go/#shortcuts%3A%2F%2Frun-shortcut%3Fname%3DHS%2520Open%26input%3Dtext%26text%3DSteam</string>
 		</dict>
 		<dict>
 			<key>FullScreen</key>
-			<false/>
+			<true/>
 			<key>Icon</key>
 			<data>
 			iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAA5xklE
@@ -14232,7 +14232,7 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>shortcuts://run-shortcut?name=HS%20Open&amp;input=text&amp;text=PlayStation</string>
+			<string>https://lechuger.github.io/homescreen/go/#shortcuts%3A%2F%2Frun-shortcut%3Fname%3DHS%2520Open%26input%3Dtext%26text%3DPlayStation</string>
 		</dict>
 	</array>
 	<key>PayloadDescription</key>

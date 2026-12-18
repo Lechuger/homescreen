@@ -99,7 +99,12 @@ def main():
         if app.get("keep_real"):
             rows.append((app, label, None))
             continue
-        url = clip_url(app, base, prefix)
+        url = raw_url = clip_url(app, base, prefix)
+        launch = app.get("mode") in ("scheme", "shortcut")
+        if launch:
+            # App links go through docs/go/ as a full-screen web app, because iOS
+            # opens profile icons in the default browser and Chrome can't open app links.
+            url = f"{base}/go/#" + quote(url, safe="")
         if app.get("mode") == "shortcut":
             shortcuts.append(app_name(app))
         ident = f"{pid}.{app['code'].lower()}"
@@ -114,10 +119,10 @@ def main():
             "Icon": png.read_bytes(),
             "Precomposed": True,
             "IsRemovable": True,
-            "FullScreen": bool(app.get("fullscreen", False)),
+            "FullScreen": True if launch else bool(app.get("fullscreen", False)),
             "IgnoreManifestScope": True,
         })
-        rows.append((app, label, url))
+        rows.append((app, label, raw_url))
 
     profile = {
         "PayloadType": "Configuration",
